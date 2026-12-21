@@ -78,6 +78,33 @@
   .status.show{ display:block; }
   .status.ok{ border-color:rgba(143,227,176,.4); color:#c9f2d8; }
   .status.err{ border-color:rgba(255,157,157,.45); color:#ffd7d7; }
+  .status.warn{ border-color:rgba(240,196,108,.55); color:#ffe9bd; }
+
+  /* ---------- paste diagnostics ---------- */
+  .diag{
+    margin-top:12px; border:1px solid var(--line); border-radius:12px;
+    background:#0c0f17; padding:13px 14px;
+  }
+  .diag[hidden]{ display:none; }
+  .diag h2{ margin:0; font-size:14px; letter-spacing:.06em; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .diag .summary{ margin:7px 0 0; font-size:13px; line-height:1.65; color:var(--muted); }
+  .diag ul{ list-style:none; margin:11px 0 0; padding:0; display:grid; gap:8px; }
+  .diag li{
+    display:grid; grid-template-columns:auto 1fr; gap:9px; align-items:start;
+    font-size:13px; line-height:1.6; color:#dbe1f2;
+    background:#121625; border:1px solid rgba(38,44,63,.9); border-radius:9px; padding:8px 10px;
+  }
+  .diag .where{
+    font-family:"Chakra Petch",sans-serif; font-size:11.5px; font-weight:700; white-space:nowrap;
+    padding:2px 8px; border-radius:999px; margin-top:1px;
+  }
+  .diag li.error .where{ background:rgba(255,120,120,.16); color:#ffb3b3; border:1px solid rgba(255,157,157,.45); }
+  .diag li.warn .where{ background:rgba(240,196,108,.13); color:var(--gold); border:1px solid rgba(240,196,108,.45); }
+  .diag li.info .where{ background:rgba(125,215,240,.12); color:var(--accent); border:1px solid rgba(125,215,240,.4); }
+  .diag .more{ margin:9px 0 0; font-size:12.5px; color:var(--faint); line-height:1.6; }
+  .diag.pass{ border-color:rgba(143,227,176,.4); }
+  .diag.has-error{ border-color:rgba(255,157,157,.5); }
+  .diag.has-warn{ border-color:rgba(240,196,108,.5); }
   .howto{ margin-top:18px; border-top:1px dashed var(--line); padding-top:14px; }
   .howto h2{ font-size:13px; letter-spacing:.14em; color:var(--muted); margin:0 0 9px; font-weight:700; }
   .howto ol{ margin:0 0 10px; padding-left:20px; font-size:13.5px; line-height:1.75; color:var(--muted); }
@@ -180,6 +207,35 @@
   .diff.HD{ background:var(--hd-deep); color:var(--hd); }
   .diff.AT{ background:var(--at-deep); color:var(--at); }
   .ap{ color:var(--gold); font-weight:900; font-family:"Chakra Petch",sans-serif; }
+
+  /* ---------- push suggestions ---------- */
+  .push-box{ margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
+  .push-box[hidden]{ display:none; }
+  .push-box h2{ margin:0; font-size:15px; letter-spacing:.08em; }
+  .push-box h2 span{ color:var(--faint); font-weight:500; letter-spacing:0; font-size:12.5px; }
+  .push-box h3{ margin:18px 0 9px; font-size:13px; letter-spacing:.1em; color:var(--muted); }
+  .push-summary{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-top:13px; }
+  @media (max-width:720px){ .push-summary{ grid-template-columns:minmax(0,1fr); } }
+  .push-card{ background:#0c0f17; border:1px solid var(--line); border-radius:12px; padding:12px 13px; min-width:0; }
+  .push-card .k{ font-size:11.5px; letter-spacing:.1em; color:var(--faint); font-weight:700; }
+  .push-card .v{ font-family:"Chakra Petch",sans-serif; font-size:25px; font-weight:700; margin-top:3px; color:var(--accent); overflow-wrap:anywhere; }
+  .push-card.gold .v{ color:var(--gold); }
+  .push-card .s{ font-size:12.5px; line-height:1.6; color:var(--muted); margin-top:4px; overflow-wrap:anywhere; }
+  .push-list{ display:grid; gap:8px; }
+  .push-row{
+    display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);
+    gap:10px; align-items:center; background:#0c0f17; border:1px solid rgba(38,44,63,.9);
+    border-radius:11px; padding:10px 12px; font-size:13px; line-height:1.6;
+  }
+  @media (max-width:720px){ .push-row{ grid-template-columns:minmax(0,1fr); gap:3px; } }
+  .push-row .song{ font-weight:700; overflow-wrap:anywhere; }
+  .push-row .rank{ font-family:"Chakra Petch",sans-serif; color:var(--gold); font-weight:700; margin-right:7px; }
+  .push-row .cell{ color:var(--muted); }
+  .push-row .cell b{ color:var(--text); font-family:"Chakra Petch",sans-serif; }
+  .push-row .need{ color:var(--accent); font-weight:700; font-family:"Chakra Petch",sans-serif; }
+  .push-row .impossible{ color:var(--err); font-weight:700; }
+  .push-note{ margin:13px 0 0; font-size:12.5px; line-height:1.7; color:var(--faint); }
+  .push-empty{ margin:12px 0 0; font-size:13.5px; line-height:1.7; color:var(--muted); }
   @media (max-width:560px){
     td.num{ width:56px; padding:8px 5px; }
     th, td{ padding:8px 7px; }
@@ -225,6 +281,7 @@
       <input type="text" id="nameBox" placeholder="例如你的 Phigros 暱稱" autocomplete="off" maxlength="40">
 
       <div class="status" id="status" aria-live="polite"></div>
+      <div class="diag" id="diagBox" hidden aria-live="polite"></div>
 
       <div class="legend" aria-hidden="true">
         <span class="chip"><span class="dot ez"></span>EZ · EASY</span>
@@ -244,7 +301,7 @@
           <li><b>貼整張表：</b>打開試算表 → <b>Ctrl+A</b> 全選 → <b>Ctrl+C</b> 複製 → 貼到上方欄位。手機長按選取複製也可以。</li>
           <li><b>貼網址：</b>試算表需先設為「<b>知道連結的任何人可檢視</b>」（分享 → 一般存取權），再貼網址按抓取。抓不到時改用貼整張表最穩。</li>
         </ol>
-        <p>欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks，四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。</p>
+        <p>欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks，四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻與 Overflow 候補要打多少 ACC。</p>
       </div>
     </section>
 
@@ -271,6 +328,11 @@
       <p class="hint" id="posterHint">手機若下載沒反應，點「開啟圖片」後長按圖片選「儲存影像」即可。曲繪來自 Phigros Wiki，載不到或 wiki 還沒有的歌會用難度色塊代替。</p>
 
       <div class="stats" id="stats"></div>
+
+      <section class="push-box" id="pushBox" hidden aria-label="推分建議與 B27 門檻">
+        <h2>推分建議 <span>B27 門檻 · Overflow 候補差距 · 推到下一個 0.01</span></h2>
+        <div id="pushBody"></div>
+      </section>
 
       <div class="list-box" id="listBox" hidden>
         <h2>計算明細 <span id="listNote"></span></h2>
@@ -316,11 +378,25 @@
     return constant * f * f;
   }
 
-  // rows: array of arrays of strings -> {charts, version, sheetRks}
+  // rows: array of arrays of strings
+  // -> {charts, version, sheetRks, diagnostics, counts}
+  // Diagnostics flag paste problems row by row (missing title / constant,
+  // unrecognised difficulty, ACC out of range, duplicates, likely partial
+  // paste) instead of silently skipping or clamping them. Rows with an
+  // error are excluded from the calculation and named in the list.
   function parseRows(rows){
     var charts = [], version = "", sheetRks = NaN;
-    var seen = {};
+    var seen = {}, seenLine = {};
+    var diagnostics = [];
+    var counts = { dataRows: 0, unplayed: 0, excluded: 0, duplicates: 0, lowAcc: 0,
+                   diffRows: { EZ: 0, HD: 0, IN: 0, AT: 0 } };
+    function diag(level, line, message){
+      diagnostics.push({ level: level, line: line || 0, message: message });
+    }
+    function isBlankCell(v){ return v === "" || v === "-" || v === "—"; }
+
     for (var r = 0; r < rows.length; r++){
+      var line = r + 1;
       var cells = rows[r].map(function(c){ return c === null || c === undefined ? "" : String(c).trim(); });
       if (!cells.some(function(c){ return c !== ""; })) continue;
       var joined = cells.join(" ");
@@ -348,25 +424,143 @@
         if (up === "EASY" || up === "EZ"){ di = j; diff = "EZ"; break; }
         if (up === "HARD" || up === "HD"){ di = j; diff = "HD"; break; }
       }
-      if (di < 1) continue;                       // need a title before difficulty
-      var title = cells[di - 1];
-      if (!title || /^(曲名|song|title)$/i.test(title)) continue;
-      var constant = toNum(cells[di + 1]);
-      var acc = toNum(cells[di + 2]);
-      if (isNaN(constant) || constant <= 0 || constant > 25) continue;
-      if (isNaN(acc) || acc <= 0) continue;       // ACC 0 / blank = not played
-      if (acc > 100) acc = 100;
+
+      if (di < 0){
+        // No difficulty word: is this still a data row with a broken /
+        // missing difficulty column? (rank | title | ? | constant | ACC)
+        var c3 = toNum(cells[3]), c4 = toNum(cells[4]);
+        var c2 = toNum(cells[2]);
+        if (cells.length >= 5 && cells[1] && !isNaN(c3) && c3 > 0 && c3 <= 25 && !isNaN(c4)){
+          counts.dataRows++; counts.excluded++;
+          if (cells[2] === "")
+            diag("error", line, "「" + cells[1] + "」缺難度欄（EASY／HARD／INSANE／ANOTHER 那一格是空的），這列未計入。");
+          else if (isNaN(c2))
+            diag("error", line, "「" + cells[1] + "」的難度欄是「" + cells[2] + "」，無法辨識；請填 EASY／HARD／INSANE／ANOTHER，這列未計入。");
+          else
+            diag("error", line, "「" + cells[1] + "」疑似少了難度欄、後面的欄位整體左移，這列未計入。");
+        } else if (cells.length >= 4 && cells[1] && !isNaN(c2) && c2 > 0 && c2 <= 25 &&
+                   !isNaN(c3) && c3 >= 0 && c3 <= 110){
+          counts.dataRows++; counts.excluded++;
+          diag("error", line, "「" + cells[1] + "」疑似缺難度欄（曲名後直接接定數與 ACC），這列未計入。");
+        }
+        continue;
+      }
+
+      var title = di >= 1 ? cells[di - 1] : "";
+      if (/^(曲名|song|title)$/i.test(title)) continue;   // header row
+      counts.dataRows++;
+      counts.diffRows[diff]++;
+
+      if (!title){
+        counts.excluded++;
+        diag("error", line, "缺曲名：難度 " + diff + " 前一欄是空的，這列未計入。請檢查是不是漏貼了一欄。");
+        continue;
+      }
+      if (/^\d+(\.\d+)?$/.test(title))
+        diag("warn", line, "曲名欄是數字「" + title + "」（" + diff + "），疑似欄位錯位，請確認曲名欄沒有被排名或定數蓋掉。");
+
+      var constantRaw = cells[di + 1] || "";
+      var accRaw = cells[di + 2] || "";
+      var constant = toNum(constantRaw);
+      var acc = toNum(accRaw);
+
+      // constant / ACC swapped?
+      if (!isNaN(constant) && constant > 25 && constant <= 110 &&
+          !isNaN(acc) && acc > 0 && acc <= 25){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 疑似定數與 ACC 欄位對調（定數欄是 " +
+             constantRaw + "、ACC 欄是 " + accRaw + "），這列未計入。");
+        continue;
+      }
+      if (isBlankCell(constantRaw)){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 缺定數（難度後一欄是空的），這列未計入。");
+        continue;
+      }
+      if (isNaN(constant)){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 的定數欄是「" + constantRaw + "」，不是數字，這列未計入。");
+        continue;
+      }
+      if (constant <= 0 || constant > 25){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 的定數 " + constantRaw + " 超出合理範圍，這列未計入。");
+        continue;
+      }
+      if (constant > 20)
+        diag("warn", line, "「" + title + "」" + diff + " 的定數 " + constantRaw + " 異常高，請確認沒有打錯。");
+      else if (/\.\d{2,}/.test(constantRaw.replace(/[%％,，\s]/g, "")))
+        diag("warn", line, "「" + title + "」" + diff + " 的定數 " + constantRaw + " 有兩位以上小數，官方定數通常只有一位，請確認。");
+
+      // ACC blank / 0 = not played (normal for most of the sheet)
+      if (isBlankCell(accRaw) || acc === 0){
+        counts.unplayed++;
+        continue;
+      }
+      if (isNaN(acc)){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 的 ACC 欄是「" + accRaw + "」，不是數字，這列未計入。");
+        continue;
+      }
+      if (acc < 0 || acc > 100){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 的 ACC " + accRaw +
+             " 超出 0–100 範圍，這列未計入（不會自動改成 100，請回試算表修正）。");
+        continue;
+      }
+      if (acc < 1){
+        counts.excluded++;
+        diag("error", line, "「" + title + "」" + diff + " 的 ACC " + accRaw +
+             " 疑似小數格式；ACC 請填百分比數字（例如 98.5，不要填 0.985），這列未計入。");
+        continue;
+      }
+      if (acc < 50)
+        diag("warn", line, "「" + title + "」" + diff + " 的 ACC 只有 " + accRaw +
+             "，異常低，請確認有沒有漏打數字；仍有計入（chart rks 為 0）。");
+      else if (acc < 70) counts.lowAcc++;
+
+      var entry = { title: title, diff: diff, constant: constant, acc: acc, rks: chartRks(constant, acc) };
+
+      // sheet's own chart rks column vs recomputed value
+      var rksRaw = cells[di + 3] || "";
+      if (acc >= 70 && !isBlankCell(rksRaw)){
+        var sheetChartRks = toNum(rksRaw);
+        if (isNaN(sheetChartRks))
+          diag("warn", line, "「" + title + "」" + diff + " 的 chart rks 欄是「" + rksRaw + "」，不是數字；計算以定數與 ACC 重算為準。");
+        else if (Math.abs(sheetChartRks - entry.rks) > 0.02)
+          diag("warn", line, "「" + title + "」" + diff + " 表上的 chart rks 是 " + rksRaw +
+               "，但依定數 " + constantRaw + " 與 ACC " + accRaw + " 重算為 " + entry.rks.toFixed(2) +
+               "，請檢查定數或 ACC 有沒有打錯；計算以重算為準。");
+      }
 
       var key = title.toLowerCase() + "|" + diff;
-      var entry = { title: title, diff: diff, constant: constant, acc: acc, rks: chartRks(constant, acc) };
       if (seen[key] !== undefined){
-        if (acc > charts[seen[key]].acc) charts[seen[key]] = entry;
+        counts.duplicates++;
+        diag("warn", line, "「" + title + "」" + diff + " 重複出現（第一次在第 " + seenLine[key] +
+             " 列），只保留 ACC 較高的一筆。");
+        if (acc > charts[seen[key]].acc){ charts[seen[key]] = entry; seenLine[key] = line; }
       } else {
         seen[key] = charts.length;
+        seenLine[key] = line;
         charts.push(entry);
       }
     }
-    return { charts: charts, version: version, sheetRks: sheetRks };
+
+    /* whole-table checks: missing columns / likely partial paste */
+    if (counts.dataRows === 0){
+      diag("error", 0, "找不到難度欄位（EASY／HARD／INSANE／ANOTHER），可能貼錯範圍或欄位被刪掉了。請確認貼的是整張表，欄位順序為：排名｜曲名｜難度｜定數｜ACC｜chart rks。");
+    } else if (counts.dataRows < 100){
+      diag("warn", 0, "只讀到 " + counts.dataRows + " 首譜面列，可能漏貼了、缺曲。若你只貼 B30 附近的範圍可以忽略；要完整計算請在試算表 Ctrl+A 全選再複製。");
+    } else {
+      var missingDiffs = ["EZ", "HD", "IN", "AT"].filter(function(d){ return counts.diffRows[d] === 0; });
+      if (missingDiffs.length)
+        diag("warn", 0, "整張表完全沒有 " + missingDiffs.join("／") + " 的譜面列，可能漏貼了該難度的區塊。");
+    }
+    if (counts.lowAcc > 0)
+      diag("info", 0, "有 " + counts.lowAcc + " 首 ACC 低於 70，chart rks 以 0 計，不會進 B27。");
+
+    return { charts: charts, version: version, sheetRks: sheetRks,
+             diagnostics: diagnostics, counts: counts };
   }
 
   function parseCSV(text){
@@ -423,7 +617,7 @@
       if (c.acc >= 100) phiCounts[c.diff]++;
     });
     return {
-      phi: phi, best: best, overflow: overflow, bestSum: bestSum, phiSum: phiSum,
+      phi: phi, best: best, overflow: overflow, byRks: byRks, bestSum: bestSum, phiSum: phiSum,
       total: total, totalRounded: Math.round(total * 100) / 100,
       apCount: charts.filter(function(c){ return c.acc >= 100; }).length,
       phiCounts: phiCounts, playedCounts: playedCounts,
@@ -479,7 +673,8 @@
 
   function applyParsed(parsed, isSample){
     if (!parsed || !parsed.charts.length){
-      setStatus("讀不到譜面資料喔。請確認貼的是整張表（曲名、INSANE/ANOTHER、定數、ACC 欄位都在），或改用網址抓取。", "err");
+      renderDiagnostics(parsed, isSample);
+      setStatus("讀不到可計算的譜面資料喔，成績圖沒有更新。請看下方貼表檢查標出的問題，修正後再貼一次；或確認貼的是整張表（曲名、難度、定數、ACC 欄位都在）。", "err");
       return false;
     }
     state.result = compute(parsed.charts);
@@ -489,18 +684,72 @@
     $("sampleBadge").className = "badge" + (isSample ? " show" : "");
 
     var r = state.result;
+    var diags = isSample ? [] : (parsed.diagnostics || []).slice();
+    if (!isSample){
+      if (r.best.length < 27)
+        diags.push({ level: "info", line: 0, message: "已打譜面不足 27 首，Best 27 有空位，總 RKS 仍以 ÷30 計算。" });
+      if (r.phi.length < 3)
+        diags.push({ level: "info", line: 0, message: "AP 不足三首，Phi 區有空位。" });
+      if (!isNaN(state.sheetRks) && Math.abs(state.sheetRks - r.totalRounded) > 0.005)
+        diags.push({ level: "warn", line: 0, message: "試算表標題的 RKS 是 " + state.sheetRks.toFixed(2) +
+          "，與重算的 " + r.totalRounded.toFixed(2) + " 不同，請確認 ACC 是否已更新，或有沒有列被下方檢查排除。" });
+    }
+    parsed.diagnostics = diags;
+
+    var errCount = diags.filter(function(d){ return d.level === "error"; }).length;
+    var warnCount = diags.filter(function(d){ return d.level === "warn"; }).length;
     var msg = "解析到 " + r.played + " 首已打譜面（AP " + r.apCount + " 首），總 RKS " + r.totalRounded.toFixed(2) + "。";
-    if (r.best.length < 27) msg += "\n已打譜面不足 27 首，Best 27 有空位，RKS 仍以 ÷30 計算。";
-    if (r.phi.length < 3) msg += "\nAP 不足三首，Phi 區有空位。";
-    if (!isNaN(state.sheetRks) && Math.abs(state.sheetRks - r.totalRounded) > 0.005)
-      msg += "\n（試算表標題的 RKS 是 " + state.sheetRks.toFixed(2) + "，與重算結果不同，請確認 ACC 是否已更新。）";
-    setStatus(msg, "ok");
+    if (errCount) msg += "\n貼表檢查發現 " + errCount + " 個錯誤" + (warnCount ? "、" + warnCount + " 個警告" : "") +
+      "，錯誤列已排除計算，請看下方標示逐列修正。";
+    else if (warnCount) msg += "\n貼表檢查有 " + warnCount + " 個警告，請看下方標示確認。";
+    else if (!isSample) msg += "\n貼表檢查通過，欄位與 ACC 範圍都正常。";
+    setStatus(msg, errCount ? "err" : (warnCount ? "warn" : "ok"));
+    renderDiagnostics(parsed, isSample);
     ensureJackets(state.result);
     drawPoster();
     renderStatsAndList();
     return true;
   }
 
+  /* Paste diagnostics: row-numbered list under the status box.
+     Line numbers count rows of the pasted text (or sheet rows for URL fetch). */
+  function renderDiagnostics(parsed, isSample){
+    var box = $("diagBox");
+    if (!box) return;
+    if (isSample || !parsed){ box.hidden = true; box.innerHTML = ""; return; }
+    var diags = parsed.diagnostics || [];
+    var counts = parsed.counts || { dataRows: 0, unplayed: 0, excluded: 0 };
+    var order = { error: 0, warn: 1, info: 2 };
+    var sorted = diags.slice().sort(function(a, b){
+      return order[a.level] - order[b.level] || (a.line || 0) - (b.line || 0);
+    });
+    var errCount = diags.filter(function(d){ return d.level === "error"; }).length;
+    var warnCount = diags.filter(function(d){ return d.level === "warn"; }).length;
+    var played = parsed.charts ? parsed.charts.length : 0;
+
+    var title = errCount ? "貼表檢查 · " + errCount + " 個錯誤" + (warnCount ? "、" + warnCount + " 個警告" : "")
+              : warnCount ? "貼表檢查 · " + warnCount + " 個警告"
+              : "貼表檢查通過";
+    var summary = "讀到 " + counts.dataRows + " 首譜面列：已打 " + played + " 首、未打（ACC 空白／0）" +
+      counts.unplayed + " 首" + (counts.excluded ? "、錯誤排除 " + counts.excluded + " 列" : "") + "。";
+    if (errCount) summary += "錯誤列沒有計入 B30，照下方列號回試算表修正後再貼一次就好。";
+    else if (!warnCount) summary += "曲名、難度、定數、ACC 欄位與範圍都正常。";
+
+    var MAX = 40;
+    var items = sorted.slice(0, MAX).map(function(d){
+      var where = d.line ? "第 " + d.line + " 列" : "整表";
+      var label = d.level === "error" ? "錯誤" : d.level === "warn" ? "警告" : "提示";
+      return '<li class="' + d.level + '"><span class="where">' + where + " · " + label + "</span><span>" +
+        escapeHtml(d.message) + "</span></li>";
+    }).join("");
+    var more = sorted.length > MAX
+      ? '<p class="more">還有 ' + (sorted.length - MAX) + " 項沒有列出，先修正上面這些再貼一次，剩下的會再標出來。</p>" : "";
+
+    box.className = "diag" + (errCount ? " has-error" : warnCount ? " has-warn" : " pass");
+    box.innerHTML = "<h2>" + escapeHtml(title) + '</h2><p class="summary">' + escapeHtml(summary) + "</p>" +
+      (items ? "<ul>" + items + "</ul>" : "") + more;
+    box.hidden = false;
+  }
 
   /* ================= jackets (Phigros Wiki / Fandom) ================= */
   // normalized title -> jacket URL (512px thumb on static.wikia.nocookie.net).
@@ -1251,7 +1500,7 @@
   function renderStatsAndList(){
     var r = state.result;
     var stats = $("stats");
-    if (!r){ stats.innerHTML = ""; $("listBox").hidden = true; return; }
+    if (!r){ stats.innerHTML = ""; $("listBox").hidden = true; $("pushBox").hidden = true; return; }
     stats.innerHTML =
       '<div class="stat gold"><div class="k">總 RKS</div><div class="v">' + r.totalRounded.toFixed(2) + '</div></div>' +
       '<div class="stat"><div class="k">BEST 27 總和</div><div class="v">' + r.bestSum.toFixed(2) + '</div></div>' +
@@ -1274,6 +1523,146 @@
     $("listBody").innerHTML = html;
     $("listNote").textContent = "chart rks 顯示到小數四位，方便核對排序";
     $("listBox").hidden = false;
+    renderPushSuggestions();
+  }
+
+  /* ================= push suggestions / B27 threshold =================
+     chart rks = constant * ((ACC-55)/45)^2  (ACC >= 70), so the ACC needed
+     for a target chart rks is 55 + 45*sqrt(target/constant), rounded UP to
+     two decimals. Entering B27 means strictly beating the B27 chart rks;
+     pushing the total means reaching the next displayed 0.01, which needs
+     (totalRounded + 0.005 - total) * 30 more sum across Best27 + Phi. */
+
+  function accNeededForRks(constant, target, strict){
+    if (!(constant > 0)) return null;
+    if (target > constant + 1e-9) return null;
+    if (strict && target >= constant - 1e-9) return null;  // even phi only ties
+    var raw = 55 + 45 * Math.sqrt(Math.max(target, 0) / constant);
+    var a = Math.max(70, Math.ceil(raw * 100 - 1e-9) / 100);
+    a = Math.round(a * 100) / 100;
+    while (a <= 100 && (strict ? chartRks(constant, a) <= target + 1e-12
+                               : chartRks(constant, a) < target - 1e-12))
+      a = Math.round((a + 0.01) * 100) / 100;
+    return a <= 100 ? a : null;
+  }
+
+  function phiGainAt100(c, r){
+    if (r.phi.length < 3) return c.constant;
+    return Math.max(0, c.constant - r.phi[2].constant);
+  }
+
+  /* ACC needed for one chart to lift the displayed total to the next 0.01.
+     baseline = what this chart currently contributes to the sum: its own
+     rks inside B27, or the B27 threshold it would replace from outside. */
+  function pushNeed(c, r, baseline, sumNeeded){
+    var acc = accNeededForRks(c.constant, baseline + sumNeeded, false);
+    var viaPhi = false;
+    if (acc === null || acc >= 100){
+      var gainAt100 = (c.constant - baseline) + phiGainAt100(c, r);
+      if (gainAt100 >= sumNeeded - 1e-9 && c.acc < 100){
+        acc = 100;
+        viaPhi = phiGainAt100(c, r) > 0;
+      }
+    }
+    if (acc === null) return null;
+    return { acc: acc, delta: acc - c.acc, viaPhi: viaPhi };
+  }
+
+  function fmtGap(v){ return v < 0.00005 ? "0.0000" : v.toFixed(4); }
+
+  function renderPushSuggestions(){
+    var r = state.result;
+    var box = $("pushBox"), body = $("pushBody");
+    if (!r){ box.hidden = true; body.innerHTML = ""; return; }
+
+    var b27 = r.best.length === 27 ? r.best[26] : null;
+    var threshold = b27 ? b27.rks : null;
+    var nextDisplay = Math.round((r.totalRounded + 0.01) * 100) / 100;
+    var sumNeeded = Math.max(0.000001, (r.totalRounded + 0.005 - r.total) * 30);
+    var nearest = threshold !== null && r.overflow.length ? r.overflow[0] : null;
+
+    var html = '<div class="push-summary">' +
+      '<div class="push-card gold"><div class="k">B27 門檻 CHART RKS</div>' +
+        (b27
+          ? '<div class="v">' + threshold.toFixed(4) + '</div><div class="s">B27 是 ' +
+            escapeHtml(b27.title) + '<span class="diff ' + b27.diff + '">' + b27.diff + "</span><br>定數 " +
+            fmtConst(b27.constant) + " · ACC " + fmtAcc(b27.acc) + "%，候補要超過這個值才進得去。</div>"
+          : '<div class="v">尚有空位</div><div class="s">已打不足 27 首，Best 27 還沒滿，新的已打譜面會直接進去。</div>') +
+      "</div>" +
+      '<div class="push-card"><div class="k">OVERFLOW 最近候補差距</div>' +
+        (nearest
+          ? '<div class="v">差 ' + fmtGap(threshold - nearest.rks) + '</div><div class="s">#28 ' +
+            escapeHtml(nearest.title) + '<span class="diff ' + nearest.diff + '">' + nearest.diff + "</span><br>現 chart rks " +
+            nearest.rks.toFixed(4) + " · ACC " + fmtAcc(nearest.acc) + "%。</div>"
+          : '<div class="v">—</div><div class="s">' +
+            (b27 ? "沒有 Overflow 候補（已打剛好 27 首）。" : "B27 還沒滿，沒有候補差距。") + "</div>") +
+      "</div>" +
+      '<div class="push-card"><div class="k">推到 RKS ' + nextDisplay.toFixed(2) + " 需要</div>" +
+        '<div class="v">總和 +' + sumNeeded.toFixed(3) + '</div><div class="s">目前顯示 ' +
+        r.totalRounded.toFixed(2) + "，Best 27 + Phi 定數總和再多 " + sumNeeded.toFixed(3) +
+        "（÷30 後進位到下一個 0.01）。</div></div>" +
+      "</div>";
+
+    /* Overflow candidates #28-#33 */
+    html += "<h3>OVERFLOW 候補（#28–#33）進 B27 要打多少</h3>";
+    if (!b27){
+      html += '<p class="push-empty">B27 尚有空位，不用擠門檻；先把已打譜面補滿 27 首，候補差距才會出現。</p>';
+    } else if (!r.overflow.length){
+      html += '<p class="push-empty">目前沒有 Overflow 候補，推分只能靠 B27 內或新打的譜面。</p>';
+    } else {
+      html += '<div class="push-list">' + r.overflow.map(function(c, i){
+        var gap = threshold - c.rks;
+        var enterAcc = accNeededForRks(c.constant, threshold, true);
+        var need = pushNeed(c, r, threshold, sumNeeded);
+        var enterHtml = enterAcc === null
+          ? '<span class="impossible">即使 φ 也進不了 B27</span>（定數上限 ' + fmtConst(c.constant) + "）"
+          : '進 B27 需 ACC <span class="need">' + fmtAcc(enterAcc) + "%</span>（+" + (enterAcc - c.acc).toFixed(2) + "）";
+        var pushHtml = need === null
+          ? '<span class="impossible">單靠這首推不到 ' + nextDisplay.toFixed(2) + "</span>"
+          : "推到 " + nextDisplay.toFixed(2) + ' 需 ACC <span class="need">' + fmtAcc(need.acc) + "%</span>（+" +
+            need.delta.toFixed(2) + (need.viaPhi ? "，含 φ 進 Phi 區加成" : "") + "）";
+        return '<div class="push-row"><div class="song"><span class="rank">#' + (28 + i) + "</span>" +
+          escapeHtml(c.title) + '<span class="diff ' + c.diff + '">' + c.diff + "</span></div>" +
+          '<div class="cell">定數 <b>' + fmtConst(c.constant) + "</b> · ACC <b>" + fmtAcc(c.acc) +
+          "%</b><br>現 chart rks <b>" + c.rks.toFixed(4) + "</b> · 差門檻 <b>" + fmtGap(gap) + "</b></div>" +
+          '<div class="cell">' + enterHtml + "<br>" + pushHtml + "</div></div>";
+      }).join("") + "</div>";
+    }
+
+    /* Easiest pushes among played charts (B27 inside + outside) */
+    var easiest = [];
+    r.byRks.forEach(function(c, idx){
+      if (c.acc >= 100) return;
+      var baseline = (threshold === null || idx < 27) ? c.rks : threshold;
+      var need = pushNeed(c, r, baseline, sumNeeded);
+      if (!need) return;
+      easiest.push({ c: c, idx: idx, need: need });
+    });
+    easiest.sort(function(a, b){
+      return a.need.delta - b.need.delta || a.need.acc - b.need.acc || b.c.constant - a.c.constant;
+    });
+    html += "<h3>最容易推到 " + nextDisplay.toFixed(2) + " 的已打譜面（ACC 只要多打最少）</h3>";
+    if (!easiest.length){
+      html += '<p class="push-empty">已打譜面裡沒有單首能推到下一個 0.01 的（可能要靠新打高定數譜面，或多首一起推）。</p>';
+    } else {
+      html += '<div class="push-list">' + easiest.slice(0, 5).map(function(e){
+        var where = e.idx < 27 ? "B" + (e.idx + 1) : "#" + (e.idx + 1);
+        return '<div class="push-row"><div class="song"><span class="rank">' + where + "</span>" +
+          escapeHtml(e.c.title) + '<span class="diff ' + e.c.diff + '">' + e.c.diff + "</span></div>" +
+          '<div class="cell">定數 <b>' + fmtConst(e.c.constant) + "</b> · 現 ACC <b>" + fmtAcc(e.c.acc) +
+          "%</b> · chart rks <b>" + e.c.rks.toFixed(4) + "</b></div>" +
+          '<div class="cell">打到 ACC <span class="need">' + fmtAcc(e.need.acc) + "%</span>（+" +
+          e.need.delta.toFixed(2) + (e.need.viaPhi ? "，含 φ 進 Phi 區加成" : "") + "）</div></div>";
+      }).join("") + "</div>";
+    }
+
+    html += '<p class="push-note">算法：進 B27 要讓 chart rks 超過門檻 ' +
+      (b27 ? threshold.toFixed(4) : "—") + "；推總 RKS 以顯示值進到下一個 0.01 計，需要總和 +" +
+      sumNeeded.toFixed(3) + "。所需 ACC 都已進位到小數兩位，實際打到顯示值即可；" +
+      "Overflow 候補只進 B27 門檻附近時總 RKS 幾乎不變，要再多打一點才會推到下一個 0.01。</p>";
+
+    body.innerHTML = html;
+    box.hidden = false;
   }
 
   function escapeHtml(s){
@@ -1408,6 +1797,7 @@
     state.result = null; state.version = ""; state.isSample = false; state.sheetRks = NaN;
     $("sampleBadge").className = "badge";
     setStatus("", "");
+    $("diagBox").hidden = true; $("diagBox").innerHTML = "";
     drawPoster(); renderStatsAndList();
     pasteBox.focus();
   });
