@@ -236,6 +236,20 @@
   .push-row .impossible{ color:var(--err); font-weight:700; }
   .push-note{ margin:13px 0 0; font-size:12.5px; line-height:1.7; color:var(--faint); }
   .push-empty{ margin:12px 0 0; font-size:13.5px; line-height:1.7; color:var(--muted); }
+  .ap-sort{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; }
+  .ap-sort .slabel{ font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--muted); }
+  .ap-sort .template-switch button{ padding:10px 14px; font-size:13.5px; }
+  .ap-desc{ margin:0 0 11px; font-size:13px; line-height:1.7; color:var(--muted); }
+  .ap-desc b{ color:var(--text); font-family:"Chakra Petch",sans-serif; }
+  .push-badges{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .push-badge{
+    display:inline-block; font-size:11.5px; font-weight:700; line-height:1.5;
+    padding:2px 9px; border-radius:999px; white-space:nowrap;
+  }
+  .push-badge.phi{ background:rgba(240,196,108,.16); color:var(--gold); border:1px solid rgba(240,196,108,.55); }
+  .push-badge.b27{ background:rgba(125,215,240,.12); color:var(--accent); border:1px solid rgba(125,215,240,.45); }
+  .push-badge.cross{ background:rgba(143,227,176,.12); color:var(--ok); border:1px solid rgba(143,227,176,.45); }
+  .push-row .gain{ color:var(--gold); font-weight:700; font-family:"Chakra Petch",sans-serif; }
   @media (max-width:560px){
     td.num{ width:56px; padding:8px 5px; }
     th, td{ padding:8px 7px; }
@@ -301,7 +315,7 @@
           <li><b>貼整張表：</b>打開試算表 → <b>Ctrl+A</b> 全選 → <b>Ctrl+C</b> 複製 → 貼到上方欄位。手機長按選取複製也可以。</li>
           <li><b>貼網址：</b>試算表需先設為「<b>知道連結的任何人可檢視</b>」（分享 → 一般存取權），再貼網址按抓取。抓不到時改用貼整張表最穩。</li>
         </ol>
-        <p>欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks，四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻與 Overflow 候補要打多少 ACC。</p>
+        <p>欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks，四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻、Overflow 候補要打多少 ACC，還有最接近 AP（φ）的譜面打到 AP 後總 RKS 會提升多少、能不能進 Phi 區或 B27。</p>
       </div>
     </section>
 
@@ -329,8 +343,8 @@
 
       <div class="stats" id="stats"></div>
 
-      <section class="push-box" id="pushBox" hidden aria-label="推分建議與 B27 門檻">
-        <h2>推分建議 <span>B27 門檻 · Overflow 候補差距 · 推到下一個 0.01</span></h2>
+      <section class="push-box" id="pushBox" hidden aria-label="推分建議、B27 門檻與推 AP 建議">
+        <h2>推分建議 <span>B27 門檻 · Overflow 候補差距 · 推到下一個 0.01 · 推 AP 建議</span></h2>
         <div id="pushBody"></div>
       </section>
 
@@ -656,7 +670,7 @@
   /* ================= state ================= */
 
   var state = { result: null, version: "", isSample: false, sheetRks: NaN,
-                template: "classic", overflow: false };
+                template: "classic", overflow: false, apSort: "acc" };
 
   var $ = function(id){ return document.getElementById(id); };
   var pasteBox = $("pasteBox"), urlBox = $("urlBox"), nameBox = $("nameBox"),
@@ -1570,6 +1584,46 @@
 
   function fmtGap(v){ return v < 0.00005 ? "0.0000" : v.toFixed(4); }
 
+  /* What happens if one not-yet-AP chart is pushed to ACC 100 (phi):
+     its chart rks becomes its constant. Best 27 gain is that minus what
+     it contributes now (its own rks inside B27, or the B27 threshold it
+     replaces from outside; 0 if even phi cannot enter). Phi gain is the
+     constant minus the current P3 constant (full constant while the Phi
+     zone still has an empty slot). Both can apply at once, since a phi
+     chart counts in Best 27 and the Phi zone separately. Entering means
+     strictly beating the threshold / P3 constant; a tie gains nothing. */
+  function apProjection(c, r, idx, threshold){
+    var apRks = c.constant;
+    var bestGain, entersB27 = false, b27Rank = null;
+    if (idx < 27){
+      bestGain = apRks - c.rks;
+    } else if (threshold !== null && apRks > threshold + 1e-9){
+      bestGain = apRks - threshold;
+      entersB27 = true;
+      b27Rank = 1 + r.byRks.filter(function(o, i){
+        return i !== idx && o.rks >= apRks - 1e-9;
+      }).length;
+    } else {
+      bestGain = 0;
+    }
+    var phiGain = phiGainAt100(c, r);
+    var entersPhi = phiGain > 1e-9;
+    var phiRank = entersPhi
+      ? 1 + r.phi.filter(function(p){ return p.constant >= c.constant - 1e-9; }).length
+      : null;
+    var sumGain = bestGain + phiGain;
+    return {
+      apRks: apRks, bestGain: bestGain, phiGain: phiGain, sumGain: sumGain,
+      totalGain: sumGain / 30, entersB27: entersB27, b27Rank: b27Rank,
+      entersPhi: entersPhi, phiRank: phiRank
+    };
+  }
+
+  function fmtGain(v){
+    if (v > 0 && v < 0.00005) return "+<0.0001";
+    return "+" + v.toFixed(4);
+  }
+
   function renderPushSuggestions(){
     var r = state.result;
     var box = $("pushBox"), body = $("pushBody");
@@ -1656,13 +1710,87 @@
       }).join("") + "</div>";
     }
 
+    /* AP (phi) suggestions: not-yet-AP charts, sortable by closeness
+       (current ACC) or by value (total RKS gain once AP'd). */
+    var apCandidates = [];
+    r.byRks.forEach(function(c, idx){
+      if (c.acc >= 100) return;
+      apCandidates.push({ c: c, idx: idx, proj: apProjection(c, r, idx, threshold) });
+    });
+    if (state.apSort === "gain"){
+      apCandidates.sort(function(a, b){
+        return b.proj.totalGain - a.proj.totalGain || b.c.acc - a.c.acc || b.c.constant - a.c.constant;
+      });
+    } else {
+      apCandidates.sort(function(a, b){
+        return b.c.acc - a.c.acc || b.proj.totalGain - a.proj.totalGain || b.c.constant - a.c.constant;
+      });
+    }
+    html += "<h3>推 AP 建議（打到 φ ACC 100.00）</h3>" +
+      '<div class="ap-sort"><span class="slabel">排序</span>' +
+      '<div class="template-switch" role="group" aria-label="推 AP 建議排序方式">' +
+      '<button type="button" data-ap-sort="acc" aria-pressed="' + (state.apSort === "acc") + '">ACC 最接近 AP</button>' +
+      '<button type="button" data-ap-sort="gain" aria-pressed="' + (state.apSort === "gain") + '">總 RKS 提升最多</button>' +
+      "</div></div>";
+    if (!apCandidates.length){
+      html += '<p class="push-empty">已打譜面全部都 AP 了，沒有可推的 φ 目標。</p>';
+    } else {
+      var phiLine = r.phi.length < 3
+        ? "Phi 區尚有空位，任何譜面打到 AP 都能進 Phi 區"
+        : "目前 P3 定數 <b>" + fmtConst(r.phi[2].constant) + "</b>，定數高於它的譜面 AP 後能進 Phi 區";
+      var b27Line = b27
+        ? "B27 門檻 chart rks <b>" + threshold.toFixed(4) + "</b>，定數高於門檻的 B27 外譜面 AP 後能進 B27"
+        : "B27 尚有空位，已打譜面都在 B27 內";
+      html += '<p class="ap-desc">' +
+        (state.apSort === "gain"
+          ? "依 AP 後總 RKS 提升由高到低，列最有價值的 " + Math.min(10, apCandidates.length) + " 首未 AP 譜面（附目前 ACC 與差 AP 多少）。"
+          : "依目前 ACC 由高到低，列最接近 φ 的 " + Math.min(10, apCandidates.length) + " 首未 AP 譜面。") +
+        phiLine + "；" + b27Line + "。</p>";
+      html += '<div class="push-list">' + apCandidates.slice(0, 10).map(function(e){
+        var c = e.c, p = e.proj;
+        var where = e.idx < 27 ? "B" + (e.idx + 1) : "#" + (e.idx + 1);
+        var badges = "";
+        if (p.entersPhi)
+          badges += '<span class="push-badge phi">φ 進 Phi 區 P' + p.phiRank + "</span>";
+        if (p.entersB27)
+          badges += '<span class="push-badge b27">進 B27（約 B' + p.b27Rank + "）</span>";
+        if (Math.round((r.total + p.totalGain) * 100) / 100 > r.totalRounded)
+          badges += '<span class="push-badge cross">總 RKS 推到 ' +
+            (Math.round((r.total + p.totalGain) * 100) / 100).toFixed(2) + "</span>";
+        var breakdown = "總和 +" + p.sumGain.toFixed(4) + "（B27 +" + p.bestGain.toFixed(4) +
+          (p.phiGain > 1e-9 ? " · Phi +" + p.phiGain.toFixed(4) : "") + "）";
+        var outsideNote = (e.idx >= 27 && !p.entersB27)
+          ? "<br>AP 後仍進不了 B27" : "";
+        return '<div class="push-row"><div class="song"><span class="rank">' + where + "</span>" +
+          escapeHtml(c.title) + '<span class="diff ' + c.diff + '">' + c.diff + "</span>" +
+          (badges ? '<div class="push-badges">' + badges + "</div>" : "") + "</div>" +
+          '<div class="cell">定數 <b>' + fmtConst(c.constant) + "</b> · 現 ACC <b>" + fmtAcc(c.acc) +
+          "%</b>（差 AP +" + (100 - c.acc).toFixed(2) + "）<br>chart rks <b>" + c.rks.toFixed(4) +
+          "</b> → AP 後 <b>" + p.apRks.toFixed(4) + "</b></div>" +
+          '<div class="cell">AP 後總 RKS <span class="gain">' + fmtGain(p.totalGain) + "</span><br>" +
+          breakdown + outsideNote + "</div></div>";
+      }).join("") + "</div>";
+    }
+
     html += '<p class="push-note">算法：進 B27 要讓 chart rks 超過門檻 ' +
       (b27 ? threshold.toFixed(4) : "—") + "；推總 RKS 以顯示值進到下一個 0.01 計，需要總和 +" +
       sumNeeded.toFixed(3) + "。所需 ACC 都已進位到小數兩位，實際打到顯示值即可；" +
-      "Overflow 候補只進 B27 門檻附近時總 RKS 幾乎不變，要再多打一點才會推到下一個 0.01。</p>";
+      "Overflow 候補只進 B27 門檻附近時總 RKS 幾乎不變，要再多打一點才會推到下一個 0.01。" +
+      "推 AP 以 ACC 100 計，AP 後 chart rks 等於定數；總 RKS 提升含進 B27 取代門檻、" +
+      "進 Phi 區取代 P3 定數的加成，兩邊可同時計入，再除以 30。</p>";
 
     body.innerHTML = html;
     box.hidden = false;
+
+    var sortBtns = body.querySelectorAll("[data-ap-sort]");
+    Array.prototype.forEach.call(sortBtns, function(btn){
+      btn.addEventListener("click", function(){
+        var mode = btn.getAttribute("data-ap-sort");
+        if (state.apSort === mode) return;
+        state.apSort = mode;
+        renderPushSuggestions();
+      });
+    });
   }
 
   function escapeHtml(s){
