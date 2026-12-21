@@ -236,9 +236,6 @@
   .push-row .impossible{ color:var(--err); font-weight:700; }
   .push-note{ margin:13px 0 0; font-size:12.5px; line-height:1.7; color:var(--faint); }
   .push-empty{ margin:12px 0 0; font-size:13.5px; line-height:1.7; color:var(--muted); }
-  .ap-sort{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 10px; }
-  .ap-sort .slabel{ font-size:13px; font-weight:700; letter-spacing:.06em; color:var(--muted); }
-  .ap-sort .template-switch button{ padding:10px 14px; font-size:13.5px; }
   .ap-desc{ margin:0 0 11px; font-size:13px; line-height:1.7; color:var(--muted); }
   .ap-desc b{ color:var(--text); font-family:"Chakra Petch",sans-serif; }
   .push-badges{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
@@ -268,6 +265,15 @@
   .overlay p span{ color:var(--muted); font-weight:500; font-size:13px; display:block; }
   .overlay img{ width:100%; height:auto; border-radius:12px; border:1px solid var(--line); }
   .overlay button{ margin-top:16px; min-width:160px; }
+
+  /* ---------- version badge (bottom-right, bump on every update) ---------- */
+  .version-badge{
+    position:fixed; right:12px; z-index:40; pointer-events:none;
+    bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    font-family:"Chakra Petch",sans-serif; font-size:11.5px; font-weight:600; letter-spacing:.04em;
+    color:var(--faint); background:rgba(10,12,17,.72); border:1px solid var(--line);
+    border-radius:999px; padding:3px 9px;
+  }
 </style>
 </head>
 <body>
@@ -370,6 +376,8 @@
     <br><button type="button" id="overlayClose">關閉</button>
   </div>
 </div>
+
+<div class="version-badge" aria-label="版本 v2026.12.21-1">v2026.12.21-1</div>
 
 <script>
 (function(){
@@ -670,7 +678,7 @@
   /* ================= state ================= */
 
   var state = { result: null, version: "", isSample: false, sheetRks: NaN,
-                template: "classic", overflow: false, apSort: "acc" };
+                template: "classic", overflow: false };
 
   var $ = function(id){ return document.getElementById(id); };
   var pasteBox = $("pasteBox"), urlBox = $("urlBox"), nameBox = $("nameBox"),
@@ -1710,28 +1718,19 @@
       }).join("") + "</div>";
     }
 
-    /* AP (phi) suggestions: not-yet-AP charts, sortable by closeness
-       (current ACC) or by value (total RKS gain once AP'd). */
+    /* AP (phi) suggestions: not-yet-AP charts ordered only by closeness
+       (current ACC, highest first), so a high-constant chart the player
+       is still far from AP'ing is never pushed to the top just because
+       its total RKS gain would be large. The gain is still shown per row. */
     var apCandidates = [];
     r.byRks.forEach(function(c, idx){
       if (c.acc >= 100) return;
       apCandidates.push({ c: c, idx: idx, proj: apProjection(c, r, idx, threshold) });
     });
-    if (state.apSort === "gain"){
-      apCandidates.sort(function(a, b){
-        return b.proj.totalGain - a.proj.totalGain || b.c.acc - a.c.acc || b.c.constant - a.c.constant;
-      });
-    } else {
-      apCandidates.sort(function(a, b){
-        return b.c.acc - a.c.acc || b.proj.totalGain - a.proj.totalGain || b.c.constant - a.c.constant;
-      });
-    }
-    html += "<h3>推 AP 建議（打到 φ ACC 100.00）</h3>" +
-      '<div class="ap-sort"><span class="slabel">排序</span>' +
-      '<div class="template-switch" role="group" aria-label="推 AP 建議排序方式">' +
-      '<button type="button" data-ap-sort="acc" aria-pressed="' + (state.apSort === "acc") + '">ACC 最接近 AP</button>' +
-      '<button type="button" data-ap-sort="gain" aria-pressed="' + (state.apSort === "gain") + '">總 RKS 提升最多</button>' +
-      "</div></div>";
+    apCandidates.sort(function(a, b){
+      return b.c.acc - a.c.acc || b.proj.totalGain - a.proj.totalGain || b.c.constant - a.c.constant;
+    });
+    html += "<h3>推 AP 建議（打到 φ ACC 100.00）</h3>";
     if (!apCandidates.length){
       html += '<p class="push-empty">已打譜面全部都 AP 了，沒有可推的 φ 目標。</p>';
     } else {
@@ -1742,9 +1741,7 @@
         ? "B27 門檻 chart rks <b>" + threshold.toFixed(4) + "</b>，定數高於門檻的 B27 外譜面 AP 後能進 B27"
         : "B27 尚有空位，已打譜面都在 B27 內";
       html += '<p class="ap-desc">' +
-        (state.apSort === "gain"
-          ? "依 AP 後總 RKS 提升由高到低，列最有價值的 " + Math.min(10, apCandidates.length) + " 首未 AP 譜面（附目前 ACC 與差 AP 多少）。"
-          : "依目前 ACC 由高到低，列最接近 φ 的 " + Math.min(10, apCandidates.length) + " 首未 AP 譜面。") +
+        "依目前 ACC 由高到低，列最接近 φ 的 " + Math.min(10, apCandidates.length) + " 首未 AP 譜面。" +
         phiLine + "；" + b27Line + "。</p>";
       html += '<div class="push-list">' + apCandidates.slice(0, 10).map(function(e){
         var c = e.c, p = e.proj;
@@ -1781,16 +1778,6 @@
 
     body.innerHTML = html;
     box.hidden = false;
-
-    var sortBtns = body.querySelectorAll("[data-ap-sort]");
-    Array.prototype.forEach.call(sortBtns, function(btn){
-      btn.addEventListener("click", function(){
-        var mode = btn.getAttribute("data-ap-sort");
-        if (state.apSort === mode) return;
-        state.apSort = mode;
-        renderPushSuggestions();
-      });
-    });
   }
 
   function escapeHtml(s){
