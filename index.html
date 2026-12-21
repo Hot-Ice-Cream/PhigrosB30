@@ -128,7 +128,7 @@
   }
   .dot{ width:10px; height:10px; border-radius:3px; }
   .dot.in{ background:var(--in); } .dot.at{ background:var(--at); } .dot.phi{ background:var(--gold); }
-  .dot.ez{ background:var(--ez); } .dot.hd{ background:var(--hd); }
+  .dot.ez{ background:var(--ez); } .dot.hd{ background:var(--hd); } .dot.fc{ background:#6fc3ff; }
 
   /* ---------- poster ---------- */
   .poster-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:2px 0 12px; }
@@ -208,6 +208,11 @@
   .diff.HD{ background:var(--hd-deep); color:var(--hd); }
   .diff.AT{ background:var(--at-deep); color:var(--at); }
   .ap{ color:var(--gold); font-weight:900; font-family:"Chakra Petch",sans-serif; }
+  .fc-badge{
+    display:inline-block; font-family:"Chakra Petch",sans-serif; font-size:11px; font-weight:700;
+    padding:2px 7px; border-radius:5px; letter-spacing:.06em; vertical-align:1px; margin-left:7px;
+    background:rgba(111,195,255,.16); color:#9fd8ff; border:1px solid rgba(111,195,255,.55);
+  }
 
   /* ---------- push suggestions ---------- */
   .push-box{ margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px; }
@@ -247,6 +252,8 @@
   .push-badge.phi{ background:rgba(240,196,108,.16); color:var(--gold); border:1px solid rgba(240,196,108,.55); }
   .push-badge.b27{ background:rgba(125,215,240,.12); color:var(--accent); border:1px solid rgba(125,215,240,.45); }
   .push-badge.cross{ background:rgba(143,227,176,.12); color:var(--ok); border:1px solid rgba(143,227,176,.45); }
+  .push-badge.fc{ background:rgba(111,195,255,.14); color:#9fd8ff; border:1px solid rgba(111,195,255,.55); }
+  .push-badge.nofc{ background:rgba(154,163,184,.1); color:var(--muted); border:1px solid rgba(154,163,184,.4); }
   .push-row .gain{ color:var(--gold); font-weight:700; font-family:"Chakra Petch",sans-serif; }
   @media (max-width:560px){
     td.num{ width:56px; padding:8px 5px; }
@@ -328,6 +335,7 @@
         <span class="chip"><span class="dot in"></span>IN · INSANE</span>
         <span class="chip"><span class="dot at"></span>AT · ANOTHER</span>
         <span class="chip"><span class="dot phi"></span>φ · ACC 100</span>
+        <span class="chip"><span class="dot fc"></span>FC · FULL COMBO</span>
       </div>
 
       <div class="howto">
@@ -340,7 +348,7 @@
           <li data-i18n-html="howto1"><b>貼整張表：</b>打開試算表 → <b>Ctrl+A</b> 全選 → <b>Ctrl+C</b> 複製 → 貼到上方欄位。手機長按選取複製也可以。</li>
           <li data-i18n-html="howto2"><b>貼網址：</b>試算表需先設為「<b>知道連結的任何人可檢視</b>」（分享 → 一般存取權），再貼網址按抓取。抓不到時改用貼整張表最穩。</li>
         </ol>
-        <p data-i18n="howtoP">欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks，四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻、Overflow 候補要打多少 ACC，還有最接近 AP（φ）的譜面打到 AP 後總 RKS 會提升多少、能不能進 Phi 區或 B27。</p>
+        <p data-i18n="howtoP">欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks｜B 排名公式（G 欄）｜FC（H 欄勾選，TRUE／FALSE），四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。φ（ACC 100）自動算 FC，成績圖、計算明細與推分建議都會顯示 FC 標記，推 AP 建議還會標已 FC／未 FC。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻、Overflow 候補要打多少 ACC，還有最接近 AP（φ）的譜面打到 AP 後總 RKS 會提升多少、能不能進 Phi 區或 B27。</p>
       </div>
     </section>
 
@@ -357,6 +365,10 @@
         <label class="overflow-toggle" for="overflowToggle">
           <input type="checkbox" id="overflowToggle">
           <span data-i18n="overflowLabel">OVER FLOW（#28–#33，不計入 RKS）</span>
+        </label>
+        <label class="overflow-toggle" for="fcToggle">
+          <input type="checkbox" id="fcToggle" checked>
+          <span data-i18n="fcToggleLabel">顯示 FC 標記</span>
         </label>
       </div>
       <canvas id="poster" width="1440" height="2720" aria-label="B30 成績圖預覽"></canvas>
@@ -396,7 +408,7 @@
   </div>
 </div>
 
-<div class="version-badge" aria-label="版本 v2026.12.21-3">v2026.12.21-3</div>
+<div class="version-badge" aria-label="版本 v2026.12.21-4">v2026.12.21-4</div>
 
 <script>
 (function(){
@@ -414,7 +426,7 @@
   var I18N = {
     zh: {
       docTitle: "Phigros B30 成績圖產生器",
-      versionAria: "版本 v2026.12.21-3",
+      versionAria: "版本 v2026.12.21-4",
       panelAria: "輸入成績", posterAria: "成績圖預覽", canvasAria: "B30 成績圖預覽",
       pushAria: "推分建議、B27 門檻與推 AP 建議", overlayAria: "儲存圖片",
       overlayImgAlt: "Phigros B30 成績圖",
@@ -430,10 +442,11 @@
       sheetLinkD: "Phigros RKS Calculator 範本，含 EZ／HD／IN／AT 全部譜面定數。這份是公開唯讀範本，請先<b>「檔案 → 建立副本」</b>存到自己的雲端硬碟再填 ACC，填好後把網址或整張表貼回上方欄位即可。",
       howto1: "<b>貼整張表：</b>打開試算表 → <b>Ctrl+A</b> 全選 → <b>Ctrl+C</b> 複製 → 貼到上方欄位。手機長按選取複製也可以。",
       howto2: "<b>貼網址：</b>試算表需先設為「<b>知道連結的任何人可檢視</b>」（分享 → 一般存取權），再貼網址按抓取。抓不到時改用貼整張表最穩。",
-      howtoP: "欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks，四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻、Overflow 候補要打多少 ACC，還有最接近 AP（φ）的譜面打到 AP 後總 RKS 會提升多少、能不能進 Phi 區或 B27。",
+      howtoP: "欄位格式：排名｜曲名｜EASY/HARD/INSANE/ANOTHER｜定數｜ACC｜chart rks｜B 排名公式（G 欄）｜FC（H 欄勾選，TRUE／FALSE），四種難度都可計入 B30。ACC 為 0 的譜面不計入；Phi 譜面同時也能進 Best 27。φ（ACC 100）自動算 FC，成績圖、計算明細與推分建議都會顯示 FC 標記，推 AP 建議還會標已 FC／未 FC。總 RKS = (Best 27 總和 + Phi 三首定數) ÷ 30。貼上後會自動檢查欄位、缺曲與 ACC 範圍，有問題會在上方逐列標出來；成績圖下方有推分建議，會算 B27 門檻、Overflow 候補要打多少 ACC，還有最接近 AP（φ）的譜面打到 AP 後總 RKS 會提升多少、能不能進 Phi 區或 B27。",
       sampleBadge: "範例資料 — 貼上你的表就會換掉",
       templateLabel: "模板",
       overflowLabel: "OVER FLOW（#28–#33，不計入 RKS）",
+      fcToggleLabel: "顯示 FC 標記",
       downloadBtn: "下載 PNG", openImgBtn: "開啟圖片（長按儲存）",
       pushTitle: "推分建議 <span>B27 門檻 · Overflow 候補差距 · 推到下一個 0.01 · 推 AP 建議</span>",
       listTitle: "計算明細", thRank: "排名", thSong: "曲名", thConst: "定數",
@@ -449,10 +462,10 @@
       jacketsCredit: "曲繪 Phigros Wiki", playedLabel: "已打",
       constLabel: "定數", generatorName: "Phigros B30 成績圖產生器",
       statTotal: "總 RKS", statBestSum: "BEST 27 總和", statPhiSum: "PHI 定數總和",
-      statPlayedAp: "已打 / AP",
+      statPlayedAp: "已打 / FC / AP",
       listNote: "chart rks 顯示到小數四位，方便核對排序",
       stNoCharts: "讀不到可計算的譜面資料喔，成績圖沒有更新。請看下方貼表檢查標出的問題，修正後再貼一次；或確認貼的是整張表（曲名、難度、定數、ACC 欄位都在）。",
-      stParsed: "解析到 {played} 首已打譜面（AP {ap} 首），總 RKS {total}。",
+      stParsed: "解析到 {played} 首已打譜面（FC {fc} 首、AP {ap} 首），總 RKS {total}。",
       stErrors: "\n貼表檢查發現 {err} 個錯誤{warnPart}，錯誤列已排除計算，請看下方標示逐列修正。",
       stErrorsWarnPart: "、{warn} 個警告",
       stWarns: "\n貼表檢查有 {warn} 個警告，請看下方標示確認。",
@@ -460,7 +473,7 @@
       diagTitleErrors: "貼表檢查 · {err} 個錯誤{warnPart}",
       diagTitleWarns: "貼表檢查 · {warn} 個警告",
       diagTitlePass: "貼表檢查通過",
-      diagSummary: "讀到 {rows} 首譜面列：已打 {played} 首、未打（ACC 空白／0）{unplayed} 首{excludedPart}。",
+      diagSummary: "讀到 {rows} 首譜面列：已打 {played} 首（FC {fc} 首）、未打（ACC 空白／0）{unplayed} 首{excludedPart}。",
       diagExcludedPart: "、錯誤排除 {excluded} 列",
       diagSummaryErrors: "錯誤列沒有計入 B30，照下方列號回試算表修正後再貼一次就好。",
       diagSummaryPass: "曲名、難度、定數、ACC 欄位與範圍都正常。",
@@ -486,6 +499,9 @@
       dRksNaN: "「{title}」{diff} 的 chart rks 欄是「{value}」，不是數字；計算以定數與 ACC 重算為準。",
       dRksMismatch: "「{title}」{diff} 表上的 chart rks 是 {value}，但依定數 {constRaw} 與 ACC {accRaw} 重算為 {recomputed}，請檢查定數或 ACC 有沒有打錯；計算以重算為準。",
       dDuplicate: "「{title}」{diff} 重複出現（第一次在第 {firstLine} 列），只保留 ACC 較高的一筆。",
+      dFcUnrecog: "「{title}」{diff} 的 FC 欄（H 欄）是「{value}」，無法辨識；請用勾選（TRUE／FALSE），這首先不算 FC（φ 除外）。",
+      dFcNoAcc: "「{title}」{diff} 勾了 FC 但 ACC 是空白／0，請確認 ACC 有沒有漏填；這列未計入。",
+      dNoFcCol: "沒有讀到 FC 勾選值（H 欄 TRUE／FALSE），目前只有 φ（ACC 100）自動算 FC；若表格有 FC 勾選，請確認貼上時有包含 H 欄。",
       dNoDiffCol: "找不到難度欄位（EASY／HARD／INSANE／ANOTHER），可能貼錯範圍或欄位被刪掉了。請確認貼的是整張表，欄位順序為：排名｜曲名｜難度｜定數｜ACC｜chart rks。",
       dFewRows: "只讀到 {count} 首譜面列，可能漏貼了、缺曲。若你只貼 B30 附近的範圍可以忽略；要完整計算請在試算表 Ctrl+A 全選再複製。",
       dMissingDiffs: "整張表完全沒有 {diffs} 的譜面列，可能漏貼了該難度的區塊。",
@@ -531,6 +547,7 @@
       badgePhi: "φ 進 Phi 區 P{rank}",
       badgeB27: "進 B27（約 B{rank}）",
       badgeCross: "總 RKS 推到 {total}",
+      badgeAlreadyFc: "已 FC", badgeNoFc: "未 FC",
       pushBreakdown: "總和 +{sum}（B27 +{best}{phiPart}）",
       pushBreakdownPhi: " · Phi +{phi}",
       pushOutsideNote: "AP 後仍進不了 B27",
@@ -546,7 +563,7 @@
     },
     en: {
       docTitle: "Phigros B30 Chart Generator",
-      versionAria: "Version v2026.12.21-3",
+      versionAria: "Version v2026.12.21-4",
       panelAria: "Enter your scores", posterAria: "Chart preview", canvasAria: "B30 chart preview",
       pushAria: "Push suggestions, B27 threshold and AP targets", overlayAria: "Save image",
       overlayImgAlt: "Phigros B30 chart",
@@ -562,10 +579,11 @@
       sheetLinkD: "Phigros RKS Calculator template with constants for every EZ / HD / IN / AT chart. It is a public read-only template — first use <b>File → Make a copy</b> to save it to your own Drive, fill in your ACC, then paste the URL or the whole sheet above.",
       howto1: "<b>Paste the whole sheet:</b> open the spreadsheet → <b>Ctrl+A</b> → <b>Ctrl+C</b> → paste above. On mobile, long-press to select and copy works too.",
       howto2: "<b>Paste a URL:</b> set the sheet to “<b>Anyone with the link can view</b>” (Share → General access), then paste the URL and fetch. If that fails, pasting the whole sheet is the most reliable.",
-      howtoP: "Columns: Rank | Song | EASY/HARD/INSANE/ANOTHER | Constant | ACC | chart rks. All four difficulties can enter the B30. Charts with ACC 0 are excluded; Phi charts can also enter Best 27. Total RKS = (Best 27 sum + Phi constants) ÷ 30. After pasting, columns, missing songs and ACC ranges are checked row by row above; below the chart, push suggestions show the B27 threshold, the ACC Overflow candidates need, and how much total RKS the closest AP (φ) targets would gain and whether they would enter the Phi zone or B27.",
+      howtoP: "Columns: Rank | Song | EASY/HARD/INSANE/ANOTHER | Constant | ACC | chart rks | B-rank formula (column G) | FC (column H checkbox, TRUE/FALSE). All four difficulties can enter the B30. Charts with ACC 0 are excluded; Phi charts can also enter Best 27. φ (ACC 100) counts as FC automatically; FC marks appear on the chart image, the breakdown and push suggestions, and AP targets are labelled Already FC / No FC. Total RKS = (Best 27 sum + Phi constants) ÷ 30. After pasting, columns, missing songs and ACC ranges are checked row by row above; below the chart, push suggestions show the B27 threshold, the ACC Overflow candidates need, and how much total RKS the closest AP (φ) targets would gain and whether they would enter the Phi zone or B27.",
       sampleBadge: "Sample data — paste your sheet to replace it",
       templateLabel: "Template",
       overflowLabel: "OVER FLOW (#28–#33, not counted in RKS)",
+      fcToggleLabel: "Show FC marks",
       downloadBtn: "Download PNG", openImgBtn: "Open image (long-press to save)",
       pushTitle: "Push suggestions <span>B27 threshold · Overflow gaps · next 0.01 · AP targets</span>",
       listTitle: "Breakdown", thRank: "Rank", thSong: "Song", thConst: "Constant",
@@ -581,10 +599,10 @@
       jacketsCredit: "Jackets: Phigros Wiki", playedLabel: "Played",
       constLabel: "Constant", generatorName: "Phigros B30 Chart Generator",
       statTotal: "Total RKS", statBestSum: "Best 27 sum", statPhiSum: "Phi constants",
-      statPlayedAp: "Played / AP",
+      statPlayedAp: "Played / FC / AP",
       listNote: "chart rks shown to 4 decimals for checking the order",
       stNoCharts: "No usable chart data could be read, so the image was not updated. Check the issues flagged below, fix them and paste again; or make sure you pasted the whole sheet (song, difficulty, constant and ACC columns all present).",
-      stParsed: "Parsed {played} played charts ({ap} AP), total RKS {total}.",
+      stParsed: "Parsed {played} played charts ({fc} FC, {ap} AP), total RKS {total}.",
       stErrors: "\nThe paste check found {err} error(s){warnPart}. Error rows were excluded — fix them using the flags below.",
       stErrorsWarnPart: " and {warn} warning(s)",
       stWarns: "\nThe paste check has {warn} warning(s) — see the flags below.",
@@ -592,7 +610,7 @@
       diagTitleErrors: "Paste check · {err} error(s){warnPart}",
       diagTitleWarns: "Paste check · {warn} warning(s)",
       diagTitlePass: "Paste check passed",
-      diagSummary: "Read {rows} chart rows: {played} played, {unplayed} unplayed (ACC blank / 0){excludedPart}.",
+      diagSummary: "Read {rows} chart rows: {played} played ({fc} FC), {unplayed} unplayed (ACC blank / 0){excludedPart}.",
       diagExcludedPart: ", {excluded} error row(s) excluded",
       diagSummaryErrors: "Error rows are not counted in the B30. Fix them in your sheet by row number and paste again.",
       diagSummaryPass: "Song, difficulty, constant and ACC columns and ranges all look fine.",
@@ -618,6 +636,9 @@
       dRksNaN: "“{title}” {diff} has chart rks “{value}”, which is not a number; the calculation uses constant and ACC instead.",
       dRksMismatch: "“{title}” {diff} shows chart rks {value} in the sheet, but constant {constRaw} and ACC {accRaw} give {recomputed}; check the constant or ACC. The calculation uses the recomputed value.",
       dDuplicate: "“{title}” {diff} appears more than once (first at row {firstLine}); only the higher ACC is kept.",
+      dFcUnrecog: "“{title}” {diff} has FC cell (column H) “{value}”, which is not recognized; use the checkbox (TRUE/FALSE). This chart is not counted as FC for now (except φ).",
+      dFcNoAcc: "“{title}” {diff} is ticked FC but ACC is blank / 0; check whether ACC was left out. Row excluded.",
+      dNoFcCol: "No FC checkbox values were read (column H TRUE/FALSE), so only φ (ACC 100) counts as FC for now; if your sheet has FC checkboxes, make sure column H is included in the paste.",
       dNoDiffCol: "No difficulty column found (EASY / HARD / INSANE / ANOTHER) — the wrong range may have been pasted, or a column was deleted. Paste the whole sheet with columns: Rank | Song | Difficulty | Constant | ACC | chart rks.",
       dFewRows: "Only {count} chart rows were read; some songs may be missing from the paste. Ignore this if you only pasted around the B30; for a full calculation, Ctrl+A the sheet and copy again.",
       dMissingDiffs: "The sheet has no {diffs} chart rows at all; that difficulty block may be missing from the paste.",
@@ -663,6 +684,7 @@
       badgePhi: "φ enters Phi zone P{rank}",
       badgeB27: "Enters B27 (about B{rank})",
       badgeCross: "Total RKS reaches {total}",
+      badgeAlreadyFc: "Already FC", badgeNoFc: "No FC",
       pushBreakdown: "Sum +{sum} (B27 +{best}{phiPart})",
       pushBreakdownPhi: " · Phi +{phi}",
       pushOutsideNote: "Still cannot enter B27 after AP",
@@ -713,12 +735,23 @@
     var charts = [], version = "", sheetRks = NaN;
     var seen = {}, seenLine = {};
     var diagnostics = [];
-    var counts = { dataRows: 0, unplayed: 0, excluded: 0, duplicates: 0, lowAcc: 0,
+    var counts = { dataRows: 0, unplayed: 0, excluded: 0, duplicates: 0, lowAcc: 0, fcSeen: 0,
                    diffRows: { EZ: 0, HD: 0, IN: 0, AT: 0 } };
+    var fcCol = -1;   // column named FC in the header row, if any
     function diag(level, line, key, params){
       diagnostics.push({ level: level, line: line || 0, key: key, params: params || {} });
     }
     function isBlankCell(v){ return v === "" || v === "-" || v === "—"; }
+    // FC checkbox cell -> true / false / null (blank) / "unrecog"
+    function parseFcCell(v){
+      var s = String(v === null || v === undefined ? "" : v).trim().toUpperCase();
+      if (s === "" || s === "-" || s === "—") return null;
+      if (s === "TRUE" || s === "✓" || s === "✔" || s === "FC" || s === "YES" || s === "Y" ||
+          s === "是" || s === "有" || s === "1") return true;
+      if (s === "FALSE" || s === "✗" || s === "✘" || s === "×" || s === "NO" || s === "N" ||
+          s === "否" || s === "無" || s === "0") return false;
+      return "unrecog";
+    }
 
     for (var r = 0; r < rows.length; r++){
       var line = r + 1;
@@ -739,6 +772,15 @@
       }
       // P1-P3 summary rows
       if (/^P[1-3]$/i.test(cells[0])) continue;
+
+      // header row naming the FC checkbox column (normally H;
+      // G is the B1-B27 rank formula and is ignored)
+      var fcHeaderIdx = -1, hasHeaderWord = false;
+      cells.forEach(function(c, idx){
+        if (/^(fc|full\s*combo|是否\s*fc|fc\s*勾選)$/i.test(c)) fcHeaderIdx = idx;
+        if (/^(曲名|song|title|難度|difficulty|定數|constant|acc|chart\s*rks|rks|排名|rank)$/i.test(c)) hasHeaderWord = true;
+      });
+      if (fcHeaderIdx >= 0 && hasHeaderWord){ fcCol = fcHeaderIdx; continue; }
 
       // find difficulty cell
       var di = -1, diff = "";
@@ -816,8 +858,25 @@ diag("error", line, "dSwapped", { title: title, diff: diff, constRaw: constantRa
       else if (/\.\d{2,}/.test(constantRaw.replace(/[%％,，\s]/g, "")))
         diag("warn", line, "dConstDecimals", { title: title, diff: diff, value: constantRaw });
 
+      // FC checkbox: H column (difficulty + 5) TRUE/FALSE, or the column
+      // named FC in the header. G (difficulty + 4) is the B1-B27 formula.
+      // phi (ACC 100) always counts as FC below.
+      var fcRaw = cells[fcCol >= 0 ? fcCol : di + 5] || "";
+      var fcState = parseFcCell(fcRaw);
+      if (fcState !== true && fcState !== false){
+        // tolerate extra columns before FC: first TRUE/FALSE from H onward
+        for (var fi = di + 5; fi < cells.length; fi++){
+          if (/^(TRUE|FALSE|✓|✔)$/i.test(cells[fi])){
+            fcRaw = cells[fi]; fcState = parseFcCell(fcRaw); break;
+          }
+        }
+      }
+      if (fcState === true || fcState === false) counts.fcSeen++;
+
       // ACC blank / 0 = not played (normal for most of the sheet)
       if (isBlankCell(accRaw) || acc === 0){
+        if (fcState === true)
+          diag("warn", line, "dFcNoAcc", { title: title, diff: diff });
         counts.unplayed++;
         continue;
       }
@@ -840,7 +899,11 @@ diag("error", line, "dAccDecimal", { title: title, diff: diff, value: accRaw });
 diag("warn", line, "dAccLow", { title: title, diff: diff, value: accRaw });
       else if (acc < 70) counts.lowAcc++;
 
-      var entry = { title: title, diff: diff, constant: constant, acc: acc, rks: chartRks(constant, acc) };
+      if (fcState === "unrecog")
+        diag("warn", line, "dFcUnrecog", { title: title, diff: diff, value: fcRaw });
+
+      var entry = { title: title, diff: diff, constant: constant, acc: acc,
+                    rks: chartRks(constant, acc), fc: fcState === true || acc >= 100 };
 
       // sheet's own chart rks column vs recomputed value
       var rksRaw = cells[di + 3] || "";
@@ -857,7 +920,9 @@ diag("warn", line, "dRksMismatch", { title: title, diff: diff, value: rksRaw,
       if (seen[key] !== undefined){
         counts.duplicates++;
 diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine[key] });
+        var keptFc = charts[seen[key]].fc || entry.fc;
         if (acc > charts[seen[key]].acc){ charts[seen[key]] = entry; seenLine[key] = line; }
+        charts[seen[key]].fc = keptFc;
       } else {
         seen[key] = charts.length;
         seenLine[key] = line;
@@ -877,6 +942,8 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     }
     if (counts.lowAcc > 0)
       diag("info", 0, "dLowAccCount", { count: counts.lowAcc });
+    if (counts.dataRows > 0 && counts.fcSeen === 0)
+      diag("info", 0, "dNoFcCol");
 
     return { charts: charts, version: version, sheetRks: sheetRks,
              diagnostics: diagnostics, counts: counts };
@@ -929,17 +996,20 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     var phiSum = phi.reduce(function(s, c){ return s + c.constant; }, 0);
     var total = (bestSum + phiSum) / 30;
     var phiCounts = { EZ: 0, HD: 0, IN: 0, AT: 0 };
+    var fcCounts = { EZ: 0, HD: 0, IN: 0, AT: 0 };
     var playedCounts = { EZ: 0, HD: 0, IN: 0, AT: 0 };
     charts.forEach(function(c){
       if (playedCounts[c.diff] === undefined) return;
       playedCounts[c.diff]++;
       if (c.acc >= 100) phiCounts[c.diff]++;
+      if (c.fc || c.acc >= 100) fcCounts[c.diff]++;   // phi is always FC
     });
     return {
       phi: phi, best: best, overflow: overflow, byRks: byRks, bestSum: bestSum, phiSum: phiSum,
       total: total, totalRounded: Math.round(total * 100) / 100,
       apCount: charts.filter(function(c){ return c.acc >= 100; }).length,
-      phiCounts: phiCounts, playedCounts: playedCounts,
+      fcCount: charts.filter(function(c){ return c.fc || c.acc >= 100; }).length,
+      phiCounts: phiCounts, fcCounts: fcCounts, playedCounts: playedCounts,
       played: charts.length
     };
   }
@@ -949,33 +1019,34 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
   function sampleCharts(){
     // real titles/constants (Phigros Wiki), ACCs are illustrative
     var raw = [
-      ["Rrhar'il", "AT", 17.6, 98.42], ["Igallta", "AT", 17.4, 99.03],
-      ["DESTRUCTION 3,2,1", "AT", 17.3, 99.12], ["Stardust:RAY", "AT", 17.2, 98.77],
-      ["Distorted Fate", "IN", 16.3, 100], ["volcanic", "AT", 16.6, 99.31],
+      ["Rrhar'il", "AT", 17.6, 98.42], ["Igallta", "AT", 17.4, 99.03, true],
+      ["DESTRUCTION 3,2,1", "AT", 17.3, 99.12, true], ["Stardust:RAY", "AT", 17.2, 98.77],
+      ["Distorted Fate", "IN", 16.3, 100], ["volcanic", "AT", 16.6, 99.31, true],
       ["Spasmodic", "AT", 16.7, 98.95], ["Re：End of a Dream", "AT", 16.9, 98.2],
-      ["Lyrith -迷宮リリス-", "IN", 16.1, 100], ["Chronos Collapse - La Campanella", "IN", 16.3, 99.58],
-      ["Stardust:RAY", "IN", 16.5, 99.71], ["Retribution", "IN", 16.2, 99.44],
+      ["Lyrith -迷宮リリス-", "IN", 16.1, 100], ["Chronos Collapse - La Campanella", "IN", 16.3, 99.58, true],
+      ["Stardust:RAY", "IN", 16.5, 99.71, true], ["Retribution", "IN", 16.2, 99.44, true],
       ["Cthugha", "AT", 16.1, 99.02], ["Shadow", "AT", 16.2, 98.66],
-      ["K.Moe (VIP)", "IN", 15.9, 100], ["インフェルノシティ", "IN", 15.7, 99.83],
-      ["Horizon Blue", "IN", 15.7, 99.26], ["Spasmodic", "IN", 15.5, 99.91],
+      ["K.Moe (VIP)", "IN", 15.9, 100], ["インフェルノシティ", "IN", 15.7, 99.83, true],
+      ["Horizon Blue", "IN", 15.7, 99.26], ["Spasmodic", "IN", 15.5, 99.91, true],
       ["BRAIN HACKER", "IN", 14.8, 100], ["Cereris", "IN", 14.7, 99.69],
-      ["volcanic", "IN", 14.7, 100], ["Shadow", "IN", 14.6, 99.92],
-      ["GOODBOUNCE", "IN", 14.5, 99.47], ["DataErr0r", "IN", 14.5, 99.88],
-      ["ENERGY SYNERGY MATRIX", "IN", 14.4, 99.74], ["MOBILYS", "IN", 14.3, 99.35],
+      ["volcanic", "IN", 14.7, 100], ["Shadow", "IN", 14.6, 99.92, true],
+      ["GOODBOUNCE", "IN", 14.5, 99.47], ["DataErr0r", "IN", 14.5, 99.88, true],
+      ["ENERGY SYNERGY MATRIX", "IN", 14.4, 99.74, true], ["MOBILYS", "IN", 14.3, 99.35],
       ["S.A.T.E.L.L.I.T.E.", "IN", 14.3, 99.61], ["Apocalyptic", "IN", 14.1, 100],
-      ["XING", "IN", 14.0, 99.55], ["WATER", "IN", 13.6, 99.77],
+      ["XING", "IN", 14.0, 99.55], ["WATER", "IN", 13.6, 99.77, true],
       ["Winter ↑cube↓", "IN", 13.3, 98.95],
       ["Crave Wave", "IN", 13.7, 98.5], ["Dlyrotz", "IN", 13.7, 98.3]
     ];
     return raw.map(function(r){
-      return { title: r[0], diff: r[1], constant: r[2], acc: r[3], rks: chartRks(r[2], r[3]) };
+      return { title: r[0], diff: r[1], constant: r[2], acc: r[3],
+               rks: chartRks(r[2], r[3]), fc: r[4] === true || r[3] >= 100 };
     });
   }
 
   /* ================= state ================= */
 
   var state = { result: null, version: "", isSample: false, sheetRks: NaN,
-                template: "classic", overflow: false };
+                template: "classic", overflow: false, showFc: true };
   var lastParsed = null, lastIsSample = false;
 
   var $ = function(id){ return document.getElementById(id); };
@@ -990,6 +1061,10 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
 
   function fmtConst(c){ return (Math.round(c * 10) / 10 === c) ? c.toFixed(1) : c.toFixed(2); }
   function fmtAcc(a){ return a.toFixed(2); }
+  function isFc(c){ return !!c && (!!c.fc || c.acc >= 100); }   // phi is always FC
+  function fcBadgeHtml(c){
+    return state.showFc && isFc(c) ? '<span class="fc-badge">FC</span>' : "";
+  }
 
   function applyParsed(parsed, isSample){
     if (!parsed || !parsed.charts.length){
@@ -1021,7 +1096,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
 
     var errCount = diags.filter(function(d){ return d.level === "error"; }).length;
     var warnCount = diags.filter(function(d){ return d.level === "warn"; }).length;
-    var msg = t("stParsed", { played: r.played, ap: r.apCount, total: r.totalRounded.toFixed(2) });
+    var msg = t("stParsed", { played: r.played, fc: r.fcCount, ap: r.apCount, total: r.totalRounded.toFixed(2) });
     if (errCount) msg += t("stErrors", { err: errCount,
       warnPart: warnCount ? t("stErrorsWarnPart", { warn: warnCount }) : "" });
     else if (warnCount) msg += t("stWarns", { warn: warnCount });
@@ -1055,6 +1130,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
               : warnCount ? t("diagTitleWarns", { warn: warnCount })
               : t("diagTitlePass");
     var summary = t("diagSummary", { rows: counts.dataRows, played: played,
+      fc: (parsed.charts || []).filter(isFc).length,
       unplayed: counts.unplayed,
       excludedPart: counts.excluded ? t("diagExcludedPart", { excluded: counts.excluded }) : "" });
     if (errCount) summary += t("diagSummaryErrors");
@@ -1253,6 +1329,16 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     ctx.fillStyle = chipFg[chart.diff] || chipFg.IN;
     ctx.textAlign = "center";
     ctx.fillText(chart.diff, chipX + chipW / 2, chipY + (compact ? 23 : 23 * s));
+    // FC chip just left of the difficulty chip (phi counts as FC)
+    if (state.showFc && isFc(chart)){
+      var fcW = ctx.measureText("FC").width + (compact ? 24 : 24 * s);
+      var fcX = chipX - fcW - 8;
+      roundRect(ctx, fcX, chipY, fcW, compact ? 32 : 32 * s, 8);
+      ctx.fillStyle = "rgba(38,92,140,.92)";
+      ctx.fill();
+      ctx.fillStyle = "#bfe3ff";
+      ctx.fillText("FC", fcX + fcW / 2, chipY + (compact ? 23 : 23 * s));
+    }
     ctx.textAlign = "left";
     ctx.shadowBlur = 6;
 
@@ -1396,6 +1482,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     meta.push(today.getFullYear() + "-" +
       String(today.getMonth() + 1).padStart(2, "0") + "-" +
       String(today.getDate()).padStart(2, "0"));
+    if (r) meta.push("FC " + r.fcCount);
     if (state.isSample) meta.push(t("sampleData"));
     ctx.fillText(meta.join("   ·   "), PAD, 228);
 
@@ -1464,8 +1551,9 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
 /* ================= template 2: parallelogram =================
      Slanted cards, jacket sliced on the left, gradient info panel on the
      right. Same layout as classic (P1-P3 row, Best 27 as 3 x 9, optional
-     OVER FLOW 3 x 2). We only have ACC / constant, no score or FC data,
-     so the big centre number is ACC alone (with φ when ACC is 100);
+     OVER FLOW 3 x 2). We only have ACC / constant / FC, no score data,
+     so the big centre number is ACC alone (with φ when ACC is 100,
+     plus an FC pill when the chart is FC — phi always is);
      no grade letters are shown. */
 
   function paraPath(ctx, x, y, w, h, skew){
@@ -1568,7 +1656,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     }
 
     /* title, top-right */
-    var titleSize = 26, titleMax = w - jacketW - 26;
+    var titleSize = 26, titleMax = w - jacketW - 26 - (state.showFc && isFc(chart) ? 80 : 0);
     ctx.font = "700 " + titleSize + "px 'Noto Sans TC', sans-serif";
     while (titleSize > 19 && ctx.measureText(chart.title).width > titleMax){
       titleSize -= 1;
@@ -1577,6 +1665,20 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "right";
     ctx.fillText(truncate(ctx, chart.title, titleMax), x + w - 20, y + 38);
+
+    /* FC pill, top-left of the info panel */
+    if (state.showFc && isFc(chart)){
+      ctx.shadowBlur = 0;
+      roundRect(ctx, x + jacketW + 12, y + 14, 62, 30, 8);
+      ctx.fillStyle = "rgba(191,227,255,.95)";
+      ctx.fill();
+      ctx.fillStyle = "#174a73";
+      ctx.font = "700 20px 'Chakra Petch', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("FC", x + jacketW + 43, y + 36);
+      ctx.textAlign = "left";
+      ctx.shadowBlur = 5;
+    }
 
     /* big ACC centred in the info panel (φ kept when ACC is 100) */
     var accText = fmtAcc(chart.acc) + "%";
@@ -1694,6 +1796,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     ctx.font = "500 21px 'Noto Sans TC', sans-serif";
     var meta = dateStr;
     if (state.version) meta += " · " + (state.version.indexOf("ver") === 0 ? state.version : "ver. " + state.version);
+    if (r) meta += " · FC " + r.fcCount;
     if (state.isSample) meta += " · " + t("sampleData");
     ctx.fillText(meta, PADP + 282, 190);
 
@@ -1827,7 +1930,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
       '<div class="stat gold"><div class="k">' + t("statTotal") + '</div><div class="v">' + r.totalRounded.toFixed(2) + '</div></div>' +
       '<div class="stat"><div class="k">' + t("statBestSum") + '</div><div class="v">' + r.bestSum.toFixed(2) + '</div></div>' +
       '<div class="stat"><div class="k">' + t("statPhiSum") + '</div><div class="v">' + r.phiSum.toFixed(1) + '</div></div>' +
-      '<div class="stat"><div class="k">' + t("statPlayedAp") + '</div><div class="v">' + r.played + ' <small>/ ' + r.apCount + ' AP</small></div></div>';
+      '<div class="stat"><div class="k">' + t("statPlayedAp") + '</div><div class="v">' + r.played + ' <small>/ ' + r.fcCount + ' FC / ' + r.apCount + ' AP</small></div></div>';
 
     var html = "";
     function rowHtml(label, c, isPhi){
@@ -1835,7 +1938,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
       var accHtml = c.acc >= 100 ? '<span class="ap">φ 100.00</span>' : fmtAcc(c.acc);
       return '<tr' + (isPhi ? ' class="phi-row"' : '') + '>' +
         '<td class="rank">' + label + '</td>' +
-        '<td class="song">' + escapeHtml(c.title) + '<span class="diff ' + c.diff + '">' + c.diff + '</span></td>' +
+        '<td class="song">' + escapeHtml(c.title) + '<span class="diff ' + c.diff + '">' + c.diff + '</span>' + fcBadgeHtml(c) + '</td>' +
         '<td class="num">' + fmtConst(c.constant) + '</td>' +
         '<td class="num">' + accHtml + '</td>' +
         '<td class="num rks">' + c.rks.toFixed(4) + '</td></tr>';
@@ -1948,14 +2051,14 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
         (b27
           ? '<div class="v">' + threshold.toFixed(4) + '</div><div class="s">' +
             t("pushB27Is", { title: escapeHtml(b27.title) }) +
-            '<span class="diff ' + b27.diff + '">' + b27.diff + "</span><br>" +
+            '<span class="diff ' + b27.diff + '">' + b27.diff + "</span>" + fcBadgeHtml(b27) + "<br>" +
             t("pushB27Detail", { constant: fmtConst(b27.constant), acc: fmtAcc(b27.acc) }) + "</div>"
           : '<div class="v">' + t("pushHasSpace") + '</div><div class="s">' + t("pushB27SpaceDetail") + "</div>") +
       "</div>" +
       '<div class="push-card"><div class="k">' + t("pushOverflowK") + '</div>' +
         (nearest
           ? '<div class="v">' + t("pushGap", { gap: fmtGap(threshold - nearest.rks) }) + '</div><div class="s">#28 ' +
-            escapeHtml(nearest.title) + '<span class="diff ' + nearest.diff + '">' + nearest.diff + "</span><br>" +
+            escapeHtml(nearest.title) + '<span class="diff ' + nearest.diff + '">' + nearest.diff + "</span>" + fcBadgeHtml(nearest) + "<br>" +
             t("pushNearestDetail", { rks: nearest.rks.toFixed(4), acc: fmtAcc(nearest.acc) }) + "</div>"
           : '<div class="v">—</div><div class="s">' +
             (b27 ? t("pushNoOverflow") : t("pushNoGap")) + "</div>") +
@@ -1985,7 +2088,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
           : t("pushNextNeed", { next: nextDisplay.toFixed(2), acc: fmtAcc(need.acc),
               delta: need.delta.toFixed(2), viaPhi: need.viaPhi ? t("pushViaPhi") : "" });
         return '<div class="push-row"><div class="song"><span class="rank">#' + (28 + i) + "</span>" +
-          escapeHtml(c.title) + '<span class="diff ' + c.diff + '">' + c.diff + "</span></div>" +
+          escapeHtml(c.title) + '<span class="diff ' + c.diff + '">' + c.diff + "</span>" + fcBadgeHtml(c) + "</div>" +
           '<div class="cell">' + t("pushCellConstAcc", { constant: fmtConst(c.constant), acc: fmtAcc(c.acc) }) +
           "<br>" + t("pushCellRksGap", { rks: c.rks.toFixed(4), gap: fmtGap(gap) }) + "</div>" +
           '<div class="cell">' + enterHtml + "<br>" + pushHtml + "</div></div>";
@@ -2011,7 +2114,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
       html += '<div class="push-list">' + easiest.slice(0, 5).map(function(e){
         var where = e.idx < 27 ? "B" + (e.idx + 1) : "#" + (e.idx + 1);
         return '<div class="push-row"><div class="song"><span class="rank">' + where + "</span>" +
-          escapeHtml(e.c.title) + '<span class="diff ' + e.c.diff + '">' + e.c.diff + "</span></div>" +
+          escapeHtml(e.c.title) + '<span class="diff ' + e.c.diff + '">' + e.c.diff + "</span>" + fcBadgeHtml(e.c) + "</div>" +
           '<div class="cell">' + t("pushCellConstAccRks", { constant: fmtConst(e.c.constant),
               acc: fmtAcc(e.c.acc), rks: e.c.rks.toFixed(4) }) + "</div>" +
           '<div class="cell">' + t("pushReachAcc", { acc: fmtAcc(e.need.acc),
@@ -2046,7 +2149,10 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
       html += '<div class="push-list">' + apCandidates.slice(0, 10).map(function(e){
         var c = e.c, p = e.proj;
         var where = e.idx < 27 ? "B" + (e.idx + 1) : "#" + (e.idx + 1);
-        var badges = "";
+        var badges = state.showFc
+          ? '<span class="push-badge ' + (isFc(c) ? "fc" : "nofc") + '">' +
+            t(isFc(c) ? "badgeAlreadyFc" : "badgeNoFc") + "</span>"
+          : "";
         if (p.entersPhi)
           badges += '<span class="push-badge phi">' + t("badgePhi", { rank: p.phiRank }) + "</span>";
         if (p.entersB27)
@@ -2235,6 +2341,11 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
   $("overflowToggle").addEventListener("change", function(e){
     state.overflow = e.target.checked;
     drawPoster();
+  });
+  $("fcToggle").addEventListener("change", function(e){
+    state.showFc = e.target.checked;
+    drawPoster();
+    renderStatsAndList();
   });
 
   /* download / save */
