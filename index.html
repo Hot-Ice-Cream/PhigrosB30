@@ -42,7 +42,18 @@
     border:1px solid var(--line); border-radius:14px; padding:18px;
     clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
   }
-  @media (min-width:921px){ .panel{ position:sticky; top:16px; } }
+  @media (min-width:921px){
+    .panel{
+      position:sticky; top:16px;
+      /* Panel is taller than the viewport: cap it and scroll it on its own,
+         so its bottom is reachable without scrolling the right column first. */
+      max-height:calc(100dvh - 32px); overflow-y:auto; overscroll-behavior:contain;
+      scrollbar-width:thin; scrollbar-color:#39435f transparent;
+    }
+    .panel::-webkit-scrollbar{ width:8px; }
+    .panel::-webkit-scrollbar-thumb{ background:#39435f; border-radius:999px; }
+    .panel::-webkit-scrollbar-track{ background:transparent; }
+  }
   .lead{ font-size:15px; line-height:1.65; color:var(--muted); margin:0 0 16px; }
   .lead b{ color:var(--text); }
   .lead .phi{ color:var(--gold); font-family:"Chakra Petch",sans-serif; font-weight:700; }
@@ -408,7 +419,7 @@
   </div>
 </div>
 
-<div class="version-badge" aria-label="版本 v2026.12.24-1">v2026.12.24-1</div>
+<div class="version-badge" aria-label="版本 v2026.12.24-2">v2026.12.24-2</div>
 
 <script>
 (function(){
@@ -426,7 +437,7 @@
   var I18N = {
     zh: {
       docTitle: "Phigros B30 成績圖產生器",
-      versionAria: "版本 v2026.12.24-1",
+      versionAria: "版本 v2026.12.24-2",
       panelAria: "輸入成績", posterAria: "成績圖預覽", canvasAria: "B30 成績圖預覽",
       pushAria: "推分建議、B27 門檻與推 AP 建議", overlayAria: "儲存圖片",
       overlayImgAlt: "Phigros B30 成績圖",
@@ -563,7 +574,7 @@
     },
     en: {
       docTitle: "Phigros B30 Chart Generator",
-      versionAria: "Version v2026.12.24-1",
+      versionAria: "Version v2026.12.24-2",
       panelAria: "Enter your scores", posterAria: "Chart preview", canvasAria: "B30 chart preview",
       pushAria: "Push suggestions, B27 threshold and AP targets", overlayAria: "Save image",
       overlayImgAlt: "Phigros B30 chart",
