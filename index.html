@@ -408,7 +408,7 @@
   </div>
 </div>
 
-<div class="version-badge" aria-label="版本 v2026.12.21-4">v2026.12.21-4</div>
+<div class="version-badge" aria-label="版本 v2026.12.24-1">v2026.12.24-1</div>
 
 <script>
 (function(){
@@ -426,7 +426,7 @@
   var I18N = {
     zh: {
       docTitle: "Phigros B30 成績圖產生器",
-      versionAria: "版本 v2026.12.21-4",
+      versionAria: "版本 v2026.12.24-1",
       panelAria: "輸入成績", posterAria: "成績圖預覽", canvasAria: "B30 成績圖預覽",
       pushAria: "推分建議、B27 門檻與推 AP 建議", overlayAria: "儲存圖片",
       overlayImgAlt: "Phigros B30 成績圖",
@@ -563,7 +563,7 @@
     },
     en: {
       docTitle: "Phigros B30 Chart Generator",
-      versionAria: "Version v2026.12.21-4",
+      versionAria: "Version v2026.12.24-1",
       panelAria: "Enter your scores", posterAria: "Chart preview", canvasAria: "B30 chart preview",
       pushAria: "Push suggestions, B27 threshold and AP targets", overlayAria: "Save image",
       overlayImgAlt: "Phigros B30 chart",
@@ -725,6 +725,10 @@
     return constant * f * f;
   }
 
+  // Real song titles that are purely numeric; exempt from the
+  // shifted-column warning below (996 is a genuine title).
+  var NUMERIC_TITLES = { "996": true };
+
   // rows: array of arrays of strings
   // -> {charts, version, sheetRks, diagnostics, counts}
   // Diagnostics flag paste problems row by row (missing title / constant,
@@ -823,7 +827,7 @@
         diag("error", line, "dNoTitle", { diff: diff });
         continue;
       }
-      if (/^\d+(\.\d+)?$/.test(title))
+      if (/^\d+(\.\d+)?$/.test(title) && !NUMERIC_TITLES[title])
         diag("warn", line, "dTitleNumeric", { title: title, diff: diff });
 
       var constantRaw = cells[di + 1] || "";
