@@ -419,7 +419,7 @@
   </div>
 </div>
 
-<div class="version-badge" aria-label="版本 v2026.12.24-2">v2026.12.24-2</div>
+<div class="version-badge" aria-label="版本 v2026.12.24-3">v2026.12.24-3</div>
 
 <script>
 (function(){
@@ -437,7 +437,7 @@
   var I18N = {
     zh: {
       docTitle: "Phigros B30 成績圖產生器",
-      versionAria: "版本 v2026.12.24-2",
+      versionAria: "版本 v2026.12.24-3",
       panelAria: "輸入成績", posterAria: "成績圖預覽", canvasAria: "B30 成績圖預覽",
       pushAria: "推分建議、B27 門檻與推 AP 建議", overlayAria: "儲存圖片",
       overlayImgAlt: "Phigros B30 成績圖",
@@ -574,7 +574,7 @@
     },
     en: {
       docTitle: "Phigros B30 Chart Generator",
-      versionAria: "Version v2026.12.24-2",
+      versionAria: "Version v2026.12.24-3",
       panelAria: "Enter your scores", posterAria: "Chart preview", canvasAria: "B30 chart preview",
       pushAria: "Push suggestions, B27 threshold and AP targets", overlayAria: "Save image",
       overlayImgAlt: "Phigros B30 chart",
@@ -1344,15 +1344,18 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     ctx.fillStyle = chipFg[chart.diff] || chipFg.IN;
     ctx.textAlign = "center";
     ctx.fillText(chart.diff, chipX + chipW / 2, chipY + (compact ? 23 : 23 * s));
-    // FC chip just left of the difficulty chip (phi counts as FC)
+    // AP / FC chip just left of the difficulty chip: an AP chart shows
+    // the AP logo instead of FC (phi counts as FC, but AP wins the chip)
     if (state.showFc && isFc(chart)){
-      var fcW = ctx.measureText("FC").width + (compact ? 24 : 24 * s);
+      var apChart = chart.acc >= 100;
+      var fcLabel = apChart ? "AP" : "FC";
+      var fcW = ctx.measureText(fcLabel).width + (compact ? 24 : 24 * s);
       var fcX = chipX - fcW - 8;
       roundRect(ctx, fcX, chipY, fcW, compact ? 32 : 32 * s, 8);
-      ctx.fillStyle = "rgba(38,92,140,.92)";
+      ctx.fillStyle = apChart ? "rgba(240,196,108,.95)" : "rgba(38,92,140,.92)";
       ctx.fill();
-      ctx.fillStyle = "#bfe3ff";
-      ctx.fillText("FC", fcX + fcW / 2, chipY + (compact ? 23 : 23 * s));
+      ctx.fillStyle = apChart ? "#4a3200" : "#bfe3ff";
+      ctx.fillText(fcLabel, fcX + fcW / 2, chipY + (compact ? 23 : 23 * s));
     }
     ctx.textAlign = "left";
     ctx.shadowBlur = 6;
@@ -1568,7 +1571,7 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
      right. Same layout as classic (P1-P3 row, Best 27 as 3 x 9, optional
      OVER FLOW 3 x 2). We only have ACC / constant / FC, no score data,
      so the big centre number is ACC alone (with φ when ACC is 100,
-     plus an FC pill when the chart is FC — phi always is);
+     plus an AP pill for an AP chart, otherwise an FC pill when the chart is FC);
      no grade letters are shown. */
 
   function paraPath(ctx, x, y, w, h, skew){
@@ -1583,11 +1586,9 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
   function drawParaCard(ctx, x, y, w, h, rankLabel, chart, isPhi){
     var skew = 30, jacketW = 178;
     var isPhiChart = !!chart && chart.acc >= 100;
-    var colors;
-    if (!chart) colors = ["#3a4152", "#232836"];
-    else if (chart.diff === "AT") colors = ["#b03a3a", "#6d1f26"];
-    else if (isPhiChart) colors = ["#2fae8f", "#176b63"];
-    else colors = ["#2b93a8", "#175d74"];
+    /* One dark panel for every card: AT / AP / not-AP are told apart by
+       the difficulty plate and the φ / AP / FC logos, not panel color. */
+    var colors = ["#3a4152", "#232836"];
 
     ctx.save();
     ctx.shadowColor = "rgba(0,0,0,.5)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
@@ -1681,16 +1682,17 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
     ctx.textAlign = "right";
     ctx.fillText(truncate(ctx, chart.title, titleMax), x + w - 20, y + 38);
 
-    /* FC pill, top-left of the info panel */
+    /* AP / FC pill, top-left of the info panel: an AP chart shows the
+       AP logo instead of FC (phi counts as FC, but AP wins the pill). */
     if (state.showFc && isFc(chart)){
       ctx.shadowBlur = 0;
       roundRect(ctx, x + jacketW + 12, y + 14, 62, 30, 8);
-      ctx.fillStyle = "rgba(191,227,255,.95)";
+      ctx.fillStyle = isPhiChart ? "rgba(240,196,108,.95)" : "rgba(191,227,255,.95)";
       ctx.fill();
-      ctx.fillStyle = "#174a73";
+      ctx.fillStyle = isPhiChart ? "#4a3200" : "#174a73";
       ctx.font = "700 20px 'Chakra Petch', sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("FC", x + jacketW + 43, y + 36);
+      ctx.fillText(isPhiChart ? "AP" : "FC", x + jacketW + 43, y + 36);
       ctx.textAlign = "left";
       ctx.shadowBlur = 5;
     }
@@ -1726,13 +1728,14 @@ diag("warn", line, "dDuplicate", { title: title, diff: diff, firstLine: seenLine
                  x + w - skew - 20, y + h - 16);
     ctx.textAlign = "left";
 
-    /* difficulty + constant badge, red plate bottom-left */
+    /* difficulty + constant badge, plate bottom-left: red, except AT
+       which is dark grey like the site's AT tag (never dark red) */
     ctx.shadowBlur = 0;
     ctx.beginPath();
     ctx.moveTo(x + 16, y + h - 52); ctx.lineTo(x + 116, y + h - 52);
     ctx.lineTo(x + 106, y + h - 2); ctx.lineTo(x + 6, y + h - 2);
     ctx.closePath();
-    ctx.fillStyle = chart.diff === "AT" ? "#8e1620" : "#d92323";
+    ctx.fillStyle = chart.diff === "AT" ? "#3a3f4d" : "#d92323";
     ctx.fill();
     ctx.fillStyle = "#ffffff";
     ctx.font = "700 21px 'Chakra Petch', sans-serif";
